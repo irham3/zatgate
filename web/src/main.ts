@@ -22,12 +22,19 @@ const submit = el<HTMLButtonElement>('submit');
 const noirButton = el<HTMLButtonElement>('noir');
 const retry = el<HTMLButtonElement>('retry');
 
-function notice(message: string): void {
+function notice(message: string, title = ''): void {
+  el('notice-title').textContent = title;
   el('notice-text').textContent = message;
   el('notice').hidden = !message;
 }
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+/** The status line under the ticket; the state drives its marker. */
+function status(state: 'idle' | 'preview' | 'waiting' | 'minted', text: string): void {
+  el('token').dataset.state = state;
+  el('token').textContent = text;
+}
+
 const randomHex = (bytes: number): `0x${string}` => toHex(crypto.getRandomValues(new Uint8Array(bytes)));
 
 // The BSC client is only downloaded once there is a contract to talk to.
@@ -61,7 +68,7 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
       // The order may have changed while this call was in flight.
       if (request?.memo !== memo) return;
       if (token > 0n) {
-        el('token').textContent = `ZPASS #${token} minted`;
+        status('minted', `ZPASS #${token} minted`);
         stamp(el('stamp'));
         return;
       }
@@ -90,7 +97,7 @@ function discardOrder(): void {
   el('stamp').hidden = true;
   el('code').innerHTML = '';
   el('example-note').textContent = 'The order changed. These values belong to the previous one.';
-  el('token').textContent = 'The order changed. Create it again.';
+  status('idle', 'The order changed. Create it again.');
 }
 
 /** The action names its price, so nobody has to look back up the form. */
@@ -127,13 +134,13 @@ function writeOrder(): { memo: string; amount: string } | null {
 function showPayment(config: Config | null, order: { memo: string; amount: string }): void {
   el('stamp').hidden = true;
   if (!config) {
-    el('token').textContent = 'Preview only. Nothing was sent and nothing was minted.';
+    status('preview', 'Preview only. Nothing was sent or minted.');
     // On a phone the ticket sits below the form, so bring the result into view.
     el('token').scrollIntoView({ block: 'nearest' });
     return;
   }
   request = { to: config.merchant, ...order };
-  el('token').textContent = 'Waiting for your payment';
+  status('waiting', 'Waiting for your payment');
   el('m-address').textContent = request.to;
   el('m-amount').textContent = order.amount;
   el('m-memo').textContent = order.memo;
@@ -169,7 +176,7 @@ async function loadPrices(config: Config): Promise<void> {
     renderItems(await (await reading(config)).prices());
   } catch (error) {
     el('items').textContent = '';
-    notice(`Could not read prices from BSC testnet. ${message(error)}`);
+    notice(message(error), 'Could not read prices from BSC testnet.');
     retry.hidden = false;
   }
 }
@@ -220,7 +227,7 @@ function start(): void {
     void loadPrices(config).then(() => priceAction(action));
     return;
   }
-  notice('Preview mode: the pass contract is not on BSC testnet yet, so nothing can be paid. You can still write an order and see who could read each line.');
+  notice('The pass contract is not on BSC testnet yet, so nothing can be paid. You can still write an order and see who could read each line.', 'Preview mode.');
   renderItems(ITEMS.map((item) => ({ item, zat: item.plannedZat })));
   priceAction(action);
 }

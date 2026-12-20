@@ -50,7 +50,7 @@
         <div class="bridge">
           <div class="gate">
           <div id="notice" class="notice" role="status" hidden>
-            <p id="notice-text"></p>
+            <p><strong id="notice-title"></strong> <span id="notice-text"></span></p>
             <button type="button" id="retry" class="quiet" hidden>Try again</button>
           </div>
 
@@ -59,11 +59,11 @@
               <legend>Pass</legend>
               <div id="items"></div>
             </fieldset>
-            <div class="label-row">
-              <label for="recipient">BSC address that receives it</label>
-              <button type="button" id="sample" class="link">Use a throwaway address</button>
+            <label for="recipient">BSC address that receives it</label>
+            <div class="address">
+              <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint" />
+              <button type="button" id="sample" class="quiet" aria-label="Fill in a new throwaway address">New</button>
             </div>
-            <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint" />
             <p id="recipient-hint" class="hint">This address is public on BNB Chain. A new one keeps the pass unlinked from your other activity.</p>
             <p id="recipient-error" class="error" role="alert" hidden>Enter a BSC address: 0x and 40 characters, with a valid checksum.</p>
             <button type="submit" id="submit" disabled>Create payment</button>
@@ -89,7 +89,7 @@
                 <dt>Memo hash</dt><dd data-field="ref" class="mono"></dd>
               </dl>
               <div id="code" class="code"></div>
-              <p id="token" class="token" aria-live="polite">Not minted</p>
+              <p id="token" class="token" aria-live="polite" data-state="idle">Not minted</p>
               <p class="stamp" id="stamp" hidden>Paid</p>
             </div>
           </section>

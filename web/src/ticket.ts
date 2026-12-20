@@ -5,9 +5,9 @@ const values: Record<Field, string> = {
   from: 'Your shielded address',
   amount: 'Set by the pass you pick',
   memo: 'Written when you preview the order',
-  pass: '-',
-  owner: '-',
-  ref: '-',
+  pass: 'Shown after you preview',
+  owner: 'Shown after you preview',
+  ref: 'Shown after you preview',
 };
 let viewer: Viewer = 'buyer';
 

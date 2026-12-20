@@ -13,7 +13,7 @@ Buying something on BNB Chain ties the purchase to your wallet, and through it t
 
 ## Try it
 
-Open https://zatgate.vercel.app, press "Use a throwaway address", then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
+Open https://zatgate.vercel.app, press "New" next to the address field, then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
 
 The page is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
 
