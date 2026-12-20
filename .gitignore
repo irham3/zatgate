@@ -9,3 +9,4 @@ contracts/broadcast/
 evidence.jsonl
 graphify-out/
 contracts/lib/
+.vercel

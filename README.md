@@ -4,6 +4,8 @@ Zatgate lets any BNB Chain contract take payment in shielded ZEC: the buyer need
 
 The demo sells event passes (ERC-721) on BSC testnet for TAZ (testnet ZEC). The buyer never connects an EVM wallet and needs no BNB.
 
+Live page: https://zatgate.vercel.app (ordering stays off until the pass contract is deployed on BSC testnet).
+
 > Status: contracts, watcher and checkout page are built and tested locally. The live Zcash testnet run has not been done yet, so there are no transaction hashes here. See `docs/RUNBOOK.md`.
 
 ## How it works
