@@ -92,6 +92,12 @@ function discardOrder(): void {
   el('token').textContent = 'The order changed. Create it again.';
 }
 
+/** The action names its price, so nobody has to look back up the form. */
+function priceAction(label: string): void {
+  const zat = form.querySelector<HTMLInputElement>('input[name=item]:checked')?.dataset.zat;
+  submit.textContent = zat ? `${label}, ${formatUnits(BigInt(zat), 8)} TAZ` : label;
+}
+
 /** Writes the order into the ticket. Returns null when the address is not usable. */
 function writeOrder(): { memo: string; amount: string } | null {
   const selected = form.querySelector<HTMLInputElement>('input[name=item]:checked');
@@ -181,7 +187,11 @@ function start(): void {
     recipientInput.value = getAddress(randomHex(20));
     discardOrder();
   });
-  form.addEventListener('input', discardOrder);
+  const action = config ? 'Create payment' : 'Preview the order';
+  form.addEventListener('input', () => {
+    discardOrder();
+    priceAction(action);
+  });
   noirButton.addEventListener('click', () => void onNoir());
   document.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-copy]');
@@ -203,12 +213,12 @@ function start(): void {
 
   if (config) {
     retry.addEventListener('click', () => void loadPrices(config));
-    void loadPrices(config);
+    void loadPrices(config).then(() => priceAction(action));
     return;
   }
   notice('Preview mode: the pass contract is not on BSC testnet yet, so nothing can be paid. You can still write an order and see who could read each line.');
   renderItems(ITEMS.map((item) => ({ item, zat: item.plannedZat })));
-  submit.textContent = 'Preview the order';
+  priceAction(action);
 }
 
 start();
