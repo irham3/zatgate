@@ -45,7 +45,7 @@ form legend, label[for] { font-weight: 600; margin-bottom: 8px; }
 .item:has(:checked) { background: var(--surface); border-color: var(--accent); }
 .item span { margin-left: auto; font-variant-numeric: tabular-nums; }
 input[type='radio'] { accent-color: var(--accent); }
-input:not([type='radio']) { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #f1ead666; background: var(--surface); color: inherit; font: 400 0.875rem 'Atkinson Hyperlegible Mono', monospace; margin-bottom: 8px; }
+input:not([type='radio']) { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #f1ead666; background: var(--surface); color: inherit; font: 400 1rem 'Atkinson Hyperlegible Mono', monospace; margin-bottom: 8px; }
 input[aria-invalid='true'] { border-color: var(--danger); }
 .error { color: var(--danger); font-size: 0.875rem; margin-top: 8px; }
 button { min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid transparent; background: var(--accent); color: var(--ink); font: 600 0.9375rem 'Atkinson Hyperlegible Next', sans-serif; cursor: pointer; }

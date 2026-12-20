@@ -58,6 +58,8 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
   const check = async (): Promise<void> => {
     try {
       const token = await reader.tokenOfOrder(ref);
+      // The order may have changed while this call was in flight.
+      if (request?.memo !== memo) return;
       if (token > 0n) {
         el('token').textContent = `ZPASS #${token} minted`;
         stamp(el('stamp'));
@@ -71,13 +73,30 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
   void check();
 }
 
+function addressError(shown: boolean): void {
+  recipientInput.setAttribute('aria-invalid', String(shown));
+  recipientInput.setAttribute('aria-describedby', shown ? 'recipient-hint recipient-error' : 'recipient-hint');
+  el('recipient-error').hidden = !shown;
+}
+
+/** An edited form must not leave the old amount and memo payable. */
+function discardOrder(): void {
+  addressError(false);
+  if (!el('step-ref').dataset.written) return;
+  delete el('step-ref').dataset.written;
+  request = null;
+  window.clearTimeout(poll);
+  el('pay').hidden = true;
+  el('stamp').hidden = true;
+  el('token').textContent = 'The order changed. Create it again.';
+}
+
 /** Writes the order into the ticket. Returns null when the address is not usable. */
 function writeOrder(): { memo: string; amount: string } | null {
   const selected = form.querySelector<HTMLInputElement>('input[name=item]:checked');
   const value = recipientInput.value.trim();
   const valid = isAddress(value);
-  recipientInput.setAttribute('aria-invalid', String(!valid));
-  el('recipient-error').hidden = valid;
+  addressError(!valid);
   if (!valid || !selected) {
     recipientInput.focus();
     return null;
@@ -89,6 +108,7 @@ function writeOrder(): { memo: string; amount: string } | null {
   setTicket({ amount: `${amount} TAZ`, memo, pass: selected.dataset.name ?? '', owner: recipient, ref });
   el('step-memo').textContent = memo;
   el('step-ref').textContent = ref;
+  el('step-ref').dataset.written = 'true';
   return { memo, amount };
 }
 
@@ -96,6 +116,8 @@ function showPayment(config: Config | null, order: { memo: string; amount: strin
   el('stamp').hidden = true;
   if (!config) {
     el('token').textContent = 'Preview only. Nothing was sent and nothing was minted.';
+    // On a phone the ticket sits below the form, so bring the result into view.
+    el('token').scrollIntoView({ block: 'nearest' });
     return;
   }
   request = { to: config.merchant, ...order };
@@ -112,13 +134,16 @@ function showPayment(config: Config | null, order: { memo: string; amount: strin
 }
 
 async function onNoir(): Promise<void> {
-  if (!request) return;
+  const order = request;
+  if (!order) return;
   noirButton.disabled = true;
   el('pay-status').textContent = 'Approve the payment in Noir Wallet. Building the shielded proof can take a minute.';
   try {
-    const txid = await payWithNoir(request);
+    const txid = await payWithNoir(order);
+    if (request !== order) return;
     el('pay-status').textContent = `Sent. Zcash transaction ${txid}. The pass appears after one confirmation, about two minutes.`;
   } catch (error) {
+    if (request !== order) return;
     el('pay-status').textContent = message(error);
     noirButton.disabled = false;
   }
@@ -150,19 +175,25 @@ function start(): void {
   });
   el('sample').addEventListener('click', () => {
     recipientInput.value = getAddress(randomHex(20));
-    recipientInput.setAttribute('aria-invalid', 'false');
-    el('recipient-error').hidden = true;
+    discardOrder();
   });
+  form.addEventListener('input', discardOrder);
   noirButton.addEventListener('click', () => void onNoir());
   document.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-copy]');
     if (!button) return;
+    const label = button.querySelector('span[aria-hidden]');
+    if (!label) return;
     void navigator.clipboard.writeText(el(button.dataset.copy ?? '').textContent ?? '').then(
       () => {
-        button.textContent = 'Copied';
-        window.setTimeout(() => (button.textContent = 'Copy'), 1500);
+        label.textContent = 'Copied';
+        el('copy-status').textContent = 'Copied';
+        window.setTimeout(() => {
+          label.textContent = 'Copy';
+          el('copy-status').textContent = '';
+        }, 1500);
       },
-      () => (button.textContent = 'Select and copy'),
+      () => (el('copy-status').textContent = 'Copy failed. Select the text instead.'),
     );
   });
 

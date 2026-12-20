@@ -50,7 +50,7 @@
               <label for="recipient">BSC address that receives it</label>
               <button type="button" id="sample" class="link">Use a throwaway address</button>
             </div>
-            <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint recipient-error" />
+            <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint" />
             <p id="recipient-hint" class="hint">This address is public on BNB Chain. A new one keeps the pass unlinked from your other activity.</p>
             <p id="recipient-error" class="error" role="alert" hidden>Enter a BSC address: 0x and 40 characters, with a valid checksum.</p>
             <button type="submit" id="submit" disabled>Create payment</button>
@@ -97,10 +97,11 @@
           <summary>Pay from another Zcash testnet wallet</summary>
           <p class="hint">Send the exact amount to this address with this memo, shielded.</p>
           <dl class="manual">
-            <dt>Address</dt><dd><code id="m-address"></code><button type="button" class="quiet" data-copy="m-address">Copy</button></dd>
-            <dt>Amount</dt><dd><code id="m-amount"></code><button type="button" class="quiet" data-copy="m-amount">Copy</button></dd>
-            <dt>Memo</dt><dd><code id="m-memo"></code><button type="button" class="quiet" data-copy="m-memo">Copy</button></dd>
+            <dt>Address</dt><dd><code id="m-address"></code><button type="button" class="quiet" data-copy="m-address"><span aria-hidden="true">Copy</span><span class="sr">Copy address</span></button></dd>
+            <dt>Amount</dt><dd><code id="m-amount"></code><button type="button" class="quiet" data-copy="m-amount"><span aria-hidden="true">Copy</span><span class="sr">Copy amount</span></button></dd>
+            <dt>Memo</dt><dd><code id="m-memo"></code><button type="button" class="quiet" data-copy="m-memo"><span aria-hidden="true">Copy</span><span class="sr">Copy memo</span></button></dd>
           </dl>
+          <p id="copy-status" class="hint" role="status"></p>
           <p><a id="m-uri">Open in a wallet that reads zcash: links</a></p>
         </details>
       </section>
