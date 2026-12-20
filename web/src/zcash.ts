@@ -1,5 +1,3 @@
-import { NoirZcashWalletAdapter } from '@rhea-finance/zcash-wallet-adapter';
-
 export interface PaymentRequest {
   to: string;
   amount: string;
@@ -13,6 +11,8 @@ export function paymentUri({ to, amount, memo }: PaymentRequest): string {
 }
 
 export async function payWithNoir(request: PaymentRequest): Promise<string> {
+  // Loaded on demand: most visitors never press the wallet button.
+  const { NoirZcashWalletAdapter } = await import('@rhea-finance/zcash-wallet-adapter');
   const noir = new NoirZcashWalletAdapter({ network: 'testnet' });
   if (!(await noir.detect())) throw new Error('Noir Wallet was not found in this browser. Install it, or pay from another wallet below.');
   await noir.connect();

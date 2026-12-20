@@ -1,8 +1,9 @@
 import { isAddress, type Address } from 'viem';
 
+/** `plannedZat` mirrors contracts/script/Deploy.s.sol and is shown only before a contract exists. */
 export const ITEMS = [
-  { id: 1, name: 'Day pass' },
-  { id: 2, name: 'Full event pass' },
+  { id: 1, name: 'Day pass', plannedZat: 100_000n },
+  { id: 2, name: 'Full event pass', plannedZat: 300_000n },
 ] as const;
 
 export type Item = (typeof ITEMS)[number];

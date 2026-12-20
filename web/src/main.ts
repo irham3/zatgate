@@ -4,9 +4,10 @@ import '@fontsource/atkinson-hyperlegible-mono/latin-400.css';
 import './style.css';
 import { formatUnits, getAddress, isAddress, toHex } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
-import { passReader } from './chain.ts';
-import { loadConfig, type Config, type Item } from './config.ts';
-import { reveal, stamp, startSmoothScroll } from './motion.ts';
+import type { passReader } from './chain.ts';
+import { ITEMS, loadConfig, type Config, type Item } from './config.ts';
+import { reveal, stamp, startSmoothScroll, traceSteps } from './motion.ts';
+import { setTicket, startTicket } from './ticket.ts';
 import { paymentUri, payWithNoir, type PaymentRequest } from './zcash.ts';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -17,15 +18,20 @@ function el<T extends HTMLElement = HTMLElement>(id: string): T {
 
 const form = el<HTMLFormElement>('order');
 const recipientInput = el<HTMLInputElement>('recipient');
-const submit = form.querySelector('button') as HTMLButtonElement;
+const submit = el<HTMLButtonElement>('submit');
 const noirButton = el<HTMLButtonElement>('noir');
+const retry = el<HTMLButtonElement>('retry');
 
 function notice(message: string): void {
-  el('notice').textContent = message;
+  el('notice-text').textContent = message;
   el('notice').hidden = !message;
 }
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const randomHex = (bytes: number): `0x${string}` => toHex(crypto.getRandomValues(new Uint8Array(bytes)));
+
+// The BSC client is only downloaded once there is a contract to talk to.
+const reading = async (config: Config): Promise<ReturnType<typeof passReader>> => (await import('./chain.ts')).passReader(config);
 
 function renderItems(prices: { item: Item; zat: bigint }[]): void {
   el('items').replaceChildren(
@@ -40,6 +46,7 @@ function renderItems(prices: { item: Item; zat: bigint }[]): void {
       return label;
     }),
   );
+  submit.disabled = false;
 }
 
 let request: PaymentRequest | null = null;
@@ -52,7 +59,7 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
     try {
       const token = await reader.tokenOfOrder(ref);
       if (token > 0n) {
-        el('t-token').textContent = `ZPASS #${token}`;
+        el('token').textContent = `ZPASS #${token} minted`;
         stamp(el('stamp'));
         return;
       }
@@ -64,36 +71,44 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
   void check();
 }
 
-function createOrder(config: Config, reader: ReturnType<typeof passReader>): void {
+/** Writes the order into the ticket. Returns null when the address is not usable. */
+function writeOrder(): { memo: string; amount: string } | null {
   const selected = form.querySelector<HTMLInputElement>('input[name=item]:checked');
   const value = recipientInput.value.trim();
   const valid = isAddress(value);
   recipientInput.setAttribute('aria-invalid', String(!valid));
   el('recipient-error').hidden = valid;
-  el('recipient-error').textContent = 'Enter a BSC address: 0x followed by 40 characters, with a valid checksum.';
-  if (!valid || !selected) return recipientInput.focus();
-
+  if (!valid || !selected) {
+    recipientInput.focus();
+    return null;
+  }
   const recipient = getAddress(value);
   const amount = formatUnits(BigInt(selected.dataset.zat ?? '0'), 8);
-  const nonce = toHex(crypto.getRandomValues(new Uint8Array(8))).slice(2);
-  const memo = buildMemo({ itemId: Number(selected.value), recipient, nonce });
-  request = { to: config.merchant, amount, memo };
+  const memo = buildMemo({ itemId: Number(selected.value), recipient, nonce: randomHex(8).slice(2) });
+  const ref = orderRef(memo);
+  setTicket({ amount: `${amount} TAZ`, memo, pass: selected.dataset.name ?? '', owner: recipient, ref });
+  el('step-memo').textContent = memo;
+  el('step-ref').textContent = ref;
+  return { memo, amount };
+}
 
-  el('t-amount').textContent = `${amount} TAZ`;
-  el('t-memo').textContent = memo;
-  el('t-pass').textContent = selected.dataset.name ?? '';
-  el('t-owner').textContent = recipient;
-  el('t-token').textContent = 'Waiting for your payment';
+function showPayment(config: Config | null, order: { memo: string; amount: string }): void {
   el('stamp').hidden = true;
+  if (!config) {
+    el('token').textContent = 'Preview only. Nothing was sent and nothing was minted.';
+    return;
+  }
+  request = { to: config.merchant, ...order };
+  el('token').textContent = 'Waiting for your payment';
   el('m-address').textContent = request.to;
-  el('m-amount').textContent = amount;
-  el('m-memo').textContent = memo;
+  el('m-amount').textContent = order.amount;
+  el('m-memo').textContent = order.memo;
   el<HTMLAnchorElement>('m-uri').href = paymentUri(request);
   el('pay-status').textContent = '';
   noirButton.disabled = false;
   reveal(el('pay'));
   el('pay').scrollIntoView({ block: 'nearest' });
-  watchMint(reader, memo);
+  void reading(config).then((reader) => watchMint(reader, order.memo));
 }
 
 async function onNoir(): Promise<void> {
@@ -109,34 +124,56 @@ async function onNoir(): Promise<void> {
   }
 }
 
-async function start(): Promise<void> {
-  startSmoothScroll();
-  submit.disabled = true;
-  const config = loadConfig();
-  if (!config) {
-    notice('Ordering is off on this page: the testnet pass contract is not deployed yet. The source and setup steps are on GitHub at irham3/zatgate.');
-    return;
+async function loadPrices(config: Config): Promise<void> {
+  notice('');
+  retry.hidden = true;
+  el('items').textContent = 'Reading prices from BSC testnet…';
+  try {
+    renderItems(await (await reading(config)).prices());
+  } catch (error) {
+    el('items').textContent = '';
+    notice(`Could not read prices from BSC testnet. ${message(error)}`);
+    retry.hidden = false;
   }
-  const reader = passReader(config);
+}
+
+function start(): void {
+  startSmoothScroll();
+  startTicket(el('viewer'), el('viewer-note'));
+  traceSteps(el('steps'), el('rail'));
+
+  const config = loadConfig();
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    createOrder(config, reader);
+    const order = writeOrder();
+    if (order) showPayment(config, order);
+  });
+  el('sample').addEventListener('click', () => {
+    recipientInput.value = getAddress(randomHex(20));
+    recipientInput.setAttribute('aria-invalid', 'false');
+    el('recipient-error').hidden = true;
   });
   noirButton.addEventListener('click', () => void onNoir());
   document.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-copy]');
     if (!button) return;
-    void navigator.clipboard.writeText(el(button.dataset.copy ?? '').textContent ?? '').then(() => {
-      button.textContent = 'Copied';
-      window.setTimeout(() => (button.textContent = 'Copy'), 1500);
-    });
+    void navigator.clipboard.writeText(el(button.dataset.copy ?? '').textContent ?? '').then(
+      () => {
+        button.textContent = 'Copied';
+        window.setTimeout(() => (button.textContent = 'Copy'), 1500);
+      },
+      () => (button.textContent = 'Select and copy'),
+    );
   });
-  try {
-    renderItems(await reader.prices());
-    submit.disabled = false;
-  } catch (error) {
-    notice(`Could not read prices from BSC testnet. Reload to retry. ${message(error)}`);
+
+  if (config) {
+    retry.addEventListener('click', () => void loadPrices(config));
+    void loadPrices(config);
+    return;
   }
+  notice('Preview mode: the pass contract is not on BSC testnet yet, so nothing can be paid. You can still write an order and see who could read each line.');
+  renderItems(ITEMS.map((item) => ({ item, zat: item.plannedZat })));
+  submit.textContent = 'Preview the order';
 }
 
-void start();
+start();

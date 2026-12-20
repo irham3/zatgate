@@ -1,22 +1,39 @@
-# Zatgate
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+  <img alt="Zatgate" src="docs/brand/logo-light.svg" height="56">
+</picture>
 
-Zatgate lets any BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
+Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
 
-The demo sells event passes (ERC-721) on BSC testnet for TAZ (testnet ZEC). The buyer never connects an EVM wallet and needs no BNB.
+## The problem
 
-Live page: https://zatgate.vercel.app (ordering stays off until the pass contract is deployed on BSC testnet).
+Buying something on BNB Chain ties the purchase to your wallet, and through it to your balance and history. People who hold shielded ZEC can't spend it in a BSC app without bridging or selling it first.
 
-> Status: contracts, watcher and checkout page are built and tested locally. The live Zcash testnet run has not been done yet, so there are no transaction hashes here. See `docs/RUNBOOK.md`.
+![The checkout page, with the ticket shown as anyone on BSC would see it](docs/screenshot-desktop.png)
+
+## Try it
+
+Open https://zatgate.vercel.app, press "Use a throwaway address", then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
+
+The page is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
 
 ## How it works
 
-1. The checkout page writes a memo: `zg1:<itemId>:<BSC recipient>:<random nonce>`.
-2. The buyer sends the price, shielded, with that memo (Noir Wallet through `@rhea-finance/zcash-wallet-adapter`, or any Zcash testnet wallet).
-3. The merchant's watcher decrypts incoming notes with a unified full viewing key. It can see payments and cannot spend them.
-4. If the amount covers the on-chain price, the watcher calls `settle`. The merchant pays the gas.
-5. The contract marks the payment as used and runs your hook. Here it mints the pass.
+```mermaid
+sequenceDiagram
+  participant B as Buyer (Zcash wallet)
+  participant Z as Zcash testnet
+  participant W as Merchant watcher
+  participant C as Contract on BSC testnet
+  B->>Z: shielded payment, order in the memo
+  W->>Z: decrypt incoming notes (viewing key)
+  W->>C: settle(recipient, item, payment id, memo hash)
+  C->>C: mark the payment used, mint the pass
+```
 
-## Add it to your contract
+The memo is `zg1:<itemId>:<BSC recipient>:<random number>`. The watcher holds a unified full viewing key, which can read incoming payments and cannot spend them. It checks the amount against the price on the contract before it calls `settle`, and the merchant pays the gas.
+
+To accept ZEC in your own contract, inherit `ZecPayable` and fill in one hook:
 
 ```solidity
 import {ZecPayable} from "./ZecPayable.sol";
@@ -31,6 +48,31 @@ contract MyShop is ZecPayable {
 ```
 
 Then call `setPrice(itemId, zatoshi)` and run the watcher with your viewing key.
+
+## Privacy and trust limits
+
+| | Zcash | BNB Chain |
+|---|---|---|
+| Who paid | hidden, also from the merchant | not recorded |
+| Amount | hidden from everyone but the merchant | not recorded (the list price is public) |
+| Memo | read by the sender and the merchant | only its hash |
+| Who receives the pass | hidden | public |
+
+- The contract cannot verify a shielded payment itself, so it trusts the merchant's watcher. A dishonest merchant could mint without being paid, or be paid and not mint. A buyer at any checkout already trusts the merchant to deliver.
+- A proof checked by the contract would remove that trust. [Skyhook](https://forum.zcashcommunity.com/t/we-just-did-a-fully-trustless-shielded-zec-to-evm-atomic-swap-with-no-new-signing-primitives-and-yes-it-is-programmable/57827) shows one research direction. Zatgate does not implement it.
+- Someone watching both chains can link a mint to a shielded transaction by its timing.
+- Underpayments are not minted and are not refunded automatically.
+- Testnet only and unaudited. The page refuses mainnet Zcash addresses.
+- `npm audit` reports advisories in dependencies of the wallet adapter (its swap and lending SDKs). Zatgate imports only the wallet entry point.
+
+## What is real and what is simulated
+
+| Part | State |
+|---|---|
+| Contracts | Written, with 4 Foundry tests. Not deployed on BSC testnet. |
+| Watcher | Written. Memo and amount handling is tested. It has not yet decrypted a live Zcash payment. |
+| Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Not yet tried against the extension. |
+| Live page | Preview mode: real memo and hash, computed in your browser. Planned prices. Nothing is sent. |
 
 ## Run it
 
@@ -53,36 +95,31 @@ npm test
 ```
 
 ```bash
-npm run build
+npm run dev
 ```
 
-Deploying and the testnet run are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
+To run it on testnet, deploy with a fresh testnet key (`ATTESTER_ADDRESS` is that key's address):
 
-## What is public
+```bash
+ATTESTER_ADDRESS=0xYourAddress forge script script/Deploy.s.sol --root contracts --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 --private-key $ATTESTER_PRIVATE_KEY --broadcast
+```
 
-| | Zcash | BNB Chain |
-|---|---|---|
-| Who paid | hidden | not recorded |
-| Amount | hidden | not recorded (the item price is public) |
-| Memo | readable only by sender and merchant | only its hash |
-| Who receives the pass | hidden | public |
+Copy `.env.example` to `.env`, fill it in, then start the watcher:
 
-## Trust and limits
+```bash
+npm run watch
+```
 
-- The watcher is trusted to report payments truthfully. The contract cannot verify a shielded Zcash payment itself. A dishonest merchant could mint without being paid, or take payment and not mint. The buyer already trusts the merchant to deliver, as at any checkout.
-- A contract-side proof would remove this trust. [Skyhook](https://forum.zcashcommunity.com/t/we-just-did-a-fully-trustless-shielded-zec-to-evm-atomic-swap-with-no-new-signing-primitives-and-yes-it-is-programmable/57827) shows one research direction. Zatgate does not implement it.
-- Underpayments are not minted and are not refunded automatically.
-- Someone watching both chains can correlate timing: a shielded transaction shortly before a mint.
-- Testnet only. The page refuses mainnet Zcash addresses.
-- `npm audit` reports advisories in dependencies pulled in by the wallet adapter (its swap and lending SDKs). Zatgate imports only the wallet entry point.
-- Unaudited.
+## Addresses and transaction hashes
+
+None yet. They will be listed here after the testnet run.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `contracts/` | `ZecPayable`, `ShieldedPass`, tests, deploy script |
-| `watcher/` | scans with the viewing key, settles on BSC |
+| `watcher/` | reads payments with the viewing key, settles on BSC |
 | `web/` | static checkout page |
 | `shared/` | memo format, ABI, chain |
 
