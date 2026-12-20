@@ -6,7 +6,7 @@
 const HEX = '0123456789abcdef';
 const CELL = 14;
 const ROW = 28;
-const BAND = 240;
+const BAND = 160;
 
 const noise = (length: number): string => Array.from({ length }, () => HEX[Math.floor(Math.random() * 16)]).join('');
 

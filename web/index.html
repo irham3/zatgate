@@ -32,11 +32,23 @@
     </header>
     <main>
       <div class="booth">
-        <canvas id="pool" aria-hidden="true"></canvas>
-        <div class="counter">
+        <div class="intro">
           <h1>Pay in shielded ZEC. Get the pass on BNB Chain.</h1>
           <p class="lede">A checkout for BNB Chain contracts. The buyer signs with a Zcash wallet only: no BNB, no EVM wallet connection. Testnet.</p>
+        </div>
+        <div class="viewbar">
+          <h2 id="ticket-title">Read your order as</h2>
+          <fieldset id="viewer" class="viewer">
+            <legend class="sr">Who is looking</legend>
+            <label><input type="radio" name="viewer" value="buyer" checked /><span>You</span></label>
+            <label><input type="radio" name="viewer" value="merchant" /><span>The merchant</span></label>
+            <label><input type="radio" name="viewer" value="public" /><span>Anyone on BSC</span></label>
+          </fieldset>
+          <p id="viewer-note" class="hint" aria-live="polite"></p>
+        </div>
 
+        <div class="bridge">
+          <div class="gate">
           <div id="notice" class="notice" role="status" hidden>
             <p id="notice-text"></p>
             <button type="button" id="retry" class="quiet" hidden>Try again</button>
@@ -56,28 +68,21 @@
             <p id="recipient-error" class="error" role="alert" hidden>Enter a BSC address: 0x and 40 characters, with a valid checksum.</p>
             <button type="submit" id="submit" disabled>Create payment</button>
           </form>
-        </div>
-
-        <section class="ticket-side" aria-labelledby="ticket-title">
-          <h2 id="ticket-title">Your ticket, as seen by</h2>
-          <fieldset id="viewer" class="viewer">
-            <legend class="sr">Who is looking</legend>
-            <label><input type="radio" name="viewer" value="buyer" checked /><span>You</span></label>
-            <label><input type="radio" name="viewer" value="merchant" /><span>The merchant</span></label>
-            <label><input type="radio" name="viewer" value="public" /><span>Anyone on BSC</span></label>
-          </fieldset>
-          <p id="viewer-note" class="hint" aria-live="polite"></p>
-          <div class="ticket">
+          </div>
+          <section class="band zcash" aria-labelledby="zcash-title">
+            <canvas id="pool" aria-hidden="true"></canvas>
             <div class="stub">
-              <h3>Shielded on Zcash</h3>
+              <h3 id="zcash-title">Shielded on Zcash</h3>
               <dl>
                 <dt>From</dt><dd data-field="from"></dd>
                 <dt>Amount</dt><dd data-field="amount"></dd>
                 <dt>Memo</dt><dd data-field="memo" class="mono"></dd>
               </dl>
             </div>
-            <div class="stub public">
-              <h3>Public on BNB Chain</h3>
+          </section>
+          <section class="band bnb" aria-labelledby="bnb-title">
+            <div class="stub">
+              <h3 id="bnb-title">Public on BNB Chain</h3>
               <dl>
                 <dt>Pass</dt><dd data-field="pass"></dd>
                 <dt>Owner</dt><dd data-field="owner" class="mono"></dd>
@@ -87,8 +92,8 @@
               <p id="token" class="token" aria-live="polite">Not minted</p>
               <p class="stamp" id="stamp" hidden>Paid</p>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
 
       <section id="pay" hidden aria-labelledby="pay-title">
