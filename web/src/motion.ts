@@ -23,7 +23,8 @@ export function traceSteps(list: HTMLElement, rail: HTMLElement): void {
   media.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: list, start: 'top 70%', end: 'bottom 70%', scrub: true } });
     for (const step of steps) {
-      ScrollTrigger.create({ trigger: step, start: 'top 70%', toggleClass: { targets: step, className: 'reached' }, end: 'max' });
+      // Once reached it stays: a toggled class would drop again at the very bottom of the page.
+      ScrollTrigger.create({ trigger: step, start: 'top 75%', once: true, onEnter: () => step.classList.add('reached') });
     }
   });
   media.add('(prefers-reduced-motion: reduce)', () => {

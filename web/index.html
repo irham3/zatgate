@@ -110,26 +110,49 @@
 
       <section id="how" aria-labelledby="how-title">
         <h2 id="how-title">From a private payment to a public pass</h2>
+        <p id="example-note" class="hint">Example values. Preview an order above and this walk-through uses yours.</p>
         <div class="trace">
           <span class="track" aria-hidden="true"><span id="rail"></span></span>
           <ol id="steps">
             <li>
-              <h3>The page writes a memo</h3>
-              <p>It names the pass, your BSC address and a random number.</p>
-              <code id="step-memo">zg1:&lt;pass&gt;:&lt;your address&gt;:&lt;random&gt;</code>
+              <div>
+                <h3>The page writes a memo</h3>
+                <p>It names the pass, your BSC address and a random number.</p>
+              </div>
+              <div class="exhibit">
+                <h4>In your browser</h4>
+                <code id="step-memo">zg1:1:0xYourBscAddress:0123456789abcdef</code>
+              </div>
             </li>
             <li>
-              <h3>Your wallet pays, shielded</h3>
-              <p>Zcash records a transaction. Sender, receiver, amount and memo are encrypted.</p>
+              <div>
+                <h3>Your wallet pays, shielded</h3>
+                <p>Zcash records a transaction. Sender, receiver, amount and memo are encrypted.</p>
+              </div>
+              <div class="exhibit">
+                <h4>What the Zcash chain shows</h4>
+                <dl><dt>Sender</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Receiver</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Amount</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Memo</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd></dl>
+              </div>
             </li>
             <li>
-              <h3>The merchant reads it with a viewing key</h3>
-              <p>A watcher decrypts incoming notes and checks the amount against the price on the contract. The key cannot spend.</p>
+              <div>
+                <h3>The merchant reads it with a viewing key</h3>
+                <p>A watcher decrypts incoming notes and checks the amount against the price on the contract. The key cannot spend.</p>
+              </div>
+              <div class="exhibit">
+                <h4>What the merchant sees</h4>
+                <dl><dt>Sender</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Amount</dt><dd id="step-amount">0.001 TAZ</dd><dt>Memo</dt><dd>opened, names the pass and owner</dd></dl>
+              </div>
             </li>
             <li>
-              <h3>The contract mints</h3>
-              <p>The watcher calls <code>settle</code> and pays the gas. BNB Chain stores the owner and a hash of the memo.</p>
-              <code id="step-ref">keccak256(memo)</code>
+              <div>
+                <h3>The contract mints</h3>
+                <p>The watcher calls <code>settle</code> and pays the gas. BNB Chain stores the owner and a hash of the memo.</p>
+              </div>
+              <div class="exhibit">
+                <h4>What BNB Chain keeps</h4>
+                <dl><dt>Owner</dt><dd id="step-owner" class="mono">0xYourBscAddress</dd><dt>Memo hash</dt><dd><code id="step-ref">keccak256(memo)</code></dd></dl>
+              </div>
             </li>
           </ol>
         </div>

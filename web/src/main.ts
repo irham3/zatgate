@@ -89,6 +89,7 @@ function discardOrder(): void {
   el('pay').hidden = true;
   el('stamp').hidden = true;
   el('code').innerHTML = '';
+  el('example-note').textContent = 'The order changed. These values belong to the previous one.';
   el('token').textContent = 'The order changed. Create it again.';
 }
 
@@ -117,6 +118,9 @@ function writeOrder(): { memo: string; amount: string } | null {
   el('step-ref').textContent = ref;
   void import('./pool.ts').then(({ barcode }) => (el('code').innerHTML = barcode(ref)));
   el('step-ref').dataset.written = 'true';
+  el('step-amount').textContent = `${amount} TAZ`;
+  el('step-owner').textContent = recipient;
+  el('example-note').textContent = 'These are the values of the order you just wrote.';
   return { memo, amount };
 }
 
