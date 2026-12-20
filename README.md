@@ -98,10 +98,14 @@ npm test
 npm run dev
 ```
 
-To run it on testnet, deploy with a fresh testnet key (`ATTESTER_ADDRESS` is that key's address):
+To run it on testnet, use two fresh testnet keys. The deployer becomes the permanent `merchant`, who sets prices and can replace the watcher's key, so keep it off the server. The second key is the watcher's (`ATTESTER_ADDRESS`), which only settles and pays gas.
 
 ```bash
-ATTESTER_ADDRESS=0xYourAddress forge script script/Deploy.s.sol --root contracts --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 --private-key $ATTESTER_PRIVATE_KEY --broadcast
+cast wallet import merchant --interactive
+```
+
+```bash
+ATTESTER_ADDRESS=0xWatcherAddress forge script script/Deploy.s.sol --root contracts --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 --account merchant --broadcast
 ```
 
 Copy `.env.example` to `.env`, fill it in, then start the watcher:

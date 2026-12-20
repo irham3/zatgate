@@ -39,9 +39,11 @@ async function settle(payment: Payment): Promise<void> {
       gas: SETTLE_GAS_LIMIT,
     }));
   } catch (error) {
-    if (!(error instanceof BaseError && error.walk((cause) => cause instanceof ContractFunctionRevertedError))) throw error;
+    const revert = error instanceof BaseError ? error.walk((cause) => cause instanceof ContractFunctionRevertedError) : null;
+    // A rotated attester key is our fault, not the order's: keep the payment for a retry.
+    if (!(revert instanceof ContractFunctionRevertedError) || revert.data?.errorName === 'NotAttester') throw error;
     // This order can never settle, for example a recipient contract that rejects NFTs.
-    console.warn(`skip ${payment.txid}: ${error.shortMessage}`);
+    console.warn(`skip ${payment.txid}: ${revert.shortMessage}`);
     return;
   }
   const hash = await writer.writeContract(request);
