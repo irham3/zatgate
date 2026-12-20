@@ -18,7 +18,11 @@ const pass = { address: config.contract, abi: passAbi } as const;
 // Bounds what a recipient contract's receive hook can cost the merchant.
 const SETTLE_GAS_LIMIT = 300_000n;
 
+// ponytail: in memory, so a restart retries each of these once.
+const reverted = new Set<string>();
+
 async function settle(payment: Payment): Promise<void> {
+  if (reverted.has(payment.paymentId)) return;
   if (await reader.readContract({ ...pass, functionName: 'settled', args: [payment.paymentId] })) return;
   const price = await reader.readContract({ ...pass, functionName: 'priceZat', args: [payment.itemId] });
   if (price === 0n || payment.paidZat < price) {
@@ -42,7 +46,12 @@ async function settle(payment: Payment): Promise<void> {
   }
   const hash = await writer.writeContract(request);
   const receipt = await reader.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success') throw new Error(`settle reverted in ${hash}`);
+  if (receipt.status !== 'success') {
+    // A recipient hook can pass simulation and still revert when mined. Never pay gas for it twice.
+    reverted.add(payment.paymentId);
+    console.warn(`skip ${payment.txid}: settle reverted in ${hash}`);
+    return;
+  }
   console.log(`settled zcash ${payment.txid} -> bsc ${hash}`);
   await appendFile('evidence.jsonl', `${JSON.stringify({ zcashTx: payment.txid, bscTx: hash, itemId: payment.itemId })}\n`);
 }
