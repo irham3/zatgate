@@ -114,7 +114,7 @@ async function start(): Promise<void> {
   submit.disabled = true;
   const config = loadConfig();
   if (!config) {
-    notice('This build has no contract or merchant address yet. Set VITE_PASS_ADDRESS and VITE_MERCHANT_ADDRESS, then rebuild.');
+    notice('Ordering is off on this page: the testnet pass contract is not deployed yet. The source and setup steps are on GitHub at irham3/zatgate.');
     return;
   }
   const reader = passReader(config);
