@@ -3,19 +3,41 @@
   <img alt="Zatgate" src="docs/brand/logo-light.svg" height="56">
 </picture>
 
+[![CI](https://github.com/irham3/zatgate/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/zatgate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/irham3/zatgate)](LICENSE)
+
 Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
+
+[Live page](https://zatgate.vercel.app) (preview mode) · Demo video: not recorded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
+
+![The checkout page in preview mode: the Zcash side shows From, Amount and Memo as private, the BNB Chain side shows the pass, its owner and the memo hash](docs/hero.png)
 
 ## The problem
 
 Buying something on BNB Chain ties the purchase to your wallet, and through it to your balance and history. People who hold shielded ZEC can't spend it in a BSC app without bridging or selling it first.
-
-![The checkout page, with the ticket shown as anyone on BSC would see it](docs/screenshot-desktop.png)
 
 ## Try it
 
 Open https://zatgate.vercel.app, press "New" next to the address field, then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
 
 The page is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
+
+## Hackathon requirements
+
+Track: Shielded Labs × NoirWallet (ZEC), BNB Chain Privacy Hackathon. "Met" means you can check it today.
+
+| Requirement or judging line | Where | State |
+|---|---|---|
+| One verifiable end-to-end ZEC flow | [watcher](watcher/main.ts), [contracts](contracts/src/ZecPayable.sol) | Not met yet: no testnet transaction |
+| Meaningful connection to BNB Chain | [`ZecPayable`](contracts/src/ZecPayable.sol) lets any BSC contract accept shielded ZEC | Code written and tested locally |
+| Noir Wallet Zcash adapter (encouraged) | [web/src/zcash.ts](web/src/zcash.ts) | Wired, not tried against the extension |
+| Demo or run instructions | [Live page](https://zatgate.vercel.app), [Run it](#run-it) | Preview mode only |
+| GitHub repo with setup | This README | Met |
+| Transaction hashes as evidence | [Addresses and transaction hashes](#addresses-and-transaction-hashes) | Not met yet |
+| Problem, ZEC use case, value to BNB Chain | [The problem](#the-problem), [Who it is for](#who-it-is-for) | Met |
+| Practical ZEC adoption | ZEC holders can buy from a BSC contract without bridging or selling | Designed, not proven on chain |
+| User experience | One Zcash payment, no BNB and no EVM wallet for the buyer | Visible in preview |
+| X post and video pitch | | Not published yet |
 
 ## How it works
 
@@ -49,6 +71,21 @@ contract MyShop is ZecPayable {
 
 Then call `setPrice(itemId, zatoshi)` and run the watcher with your viewing key.
 
+## Who it is for
+
+Someone selling tickets, access or items through a BSC contract, whose buyers hold shielded ZEC. The seller gets ZEC without a bridge, and the buyer's BSC history shows no payment. The seller has to run the watcher.
+
+## What an observer sees
+
+Before and after, for one pass bought by one buyer:
+
+| Observer on BNB Chain sees | Ordinary token checkout | Zatgate |
+|---|---|---|
+| Buyer's paying wallet | yes, with its balance and history | no |
+| Amount paid | yes | not recorded (the list price is public) |
+| Who receives the pass | yes | yes |
+| Order details | whatever the contract stores | a hash of the memo |
+
 ## Privacy and trust limits
 
 | | Zcash | BNB Chain |
@@ -76,11 +113,23 @@ Then call `setPrice(itemId, zatoshi)` and run the watcher with your viewing key.
 
 ## Run it
 
-Needs Node 22.18+ and [Foundry](https://getfoundry.sh).
+To see the page locally (Node 22.18+):
+
+```bash
+git clone https://github.com/irham3/zatgate && cd zatgate
+```
 
 ```bash
 npm install
 ```
+
+```bash
+npm run dev
+```
+
+## Test
+
+The contract tests need [Foundry](https://getfoundry.sh) and two libraries.
 
 ```bash
 git clone --depth 1 https://github.com/foundry-rs/forge-std contracts/lib/forge-std
@@ -94,11 +143,9 @@ git clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin
 npm test
 ```
 
-```bash
-npm run dev
-```
+## Run it on testnet
 
-To run it on testnet, use two fresh testnet keys. The deployer becomes the permanent `merchant`, who sets prices and can replace the watcher's key, so keep it off the server. The second key is the watcher's (`ATTESTER_ADDRESS`), which only settles and pays gas.
+Use two fresh testnet keys. The deployer becomes the permanent `merchant`, who sets prices and can replace the watcher's key, so keep it off the server. The second key is the watcher's (`ATTESTER_ADDRESS`), which only settles and pays gas.
 
 ```bash
 cast wallet import merchant --interactive
@@ -127,4 +174,4 @@ None yet. They will be listed here after the testnet run.
 | `web/` | static checkout page |
 | `shared/` | memo format, ABI, chain |
 
-MIT licence.
+Licensed under [MIT](LICENSE).
