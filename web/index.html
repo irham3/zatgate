@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Zatgate: buy a BNB Chain pass with shielded ZEC</title>
+    <meta name="description" content="A testnet checkout where shielded Zcash pays for an NFT pass on BNB Chain. The buyer needs no BNB and no EVM wallet connection." />
+    <meta property="og:title" content="Zatgate: shielded ZEC in, BNB Chain pass out" />
+    <meta property="og:description" content="Pay from a Zcash wallet. The pass lands on any BSC testnet address you choose." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="./mark.svg" alt="" width="20" height="20" />Zatgate</a>
+      <span class="net">Zcash testnet and BSC testnet</span>
+    </header>
+    <main>
+      <h1>Pay with shielded ZEC, receive on BNB Chain</h1>
+      <p class="lede">Your Zcash wallet is the only one that signs. No BNB, no EVM wallet connection, and your ZEC address and balance stay shielded.</p>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div class="grid">
+        <form id="order" novalidate>
+          <fieldset>
+            <legend>Pass</legend>
+            <div id="items"></div>
+          </fieldset>
+
+          <label for="recipient">BSC address that receives the pass</label>
+          <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint recipient-error" />
+          <p id="recipient-hint" class="hint">This address is public on BNB Chain. A new one keeps the pass unlinked from your other activity.</p>
+          <p id="recipient-error" class="error" hidden></p>
+
+          <button type="submit">Create payment</button>
+        </form>
+
+        <section class="ticket" aria-label="Your order">
+          <div class="stub">
+            <h2>Stays shielded on Zcash</h2>
+            <dl>
+              <dt>From</dt><dd>Your shielded balance</dd>
+              <dt>Amount</dt><dd id="t-amount">-</dd>
+              <dt>Memo</dt><dd id="t-memo" class="mono">Created with your order</dd>
+            </dl>
+          </div>
+          <div class="stub public">
+            <h2>Public on BNB Chain</h2>
+            <dl>
+              <dt>Pass</dt><dd id="t-pass">-</dd>
+              <dt>Owner</dt><dd id="t-owner" class="mono">-</dd>
+              <dt>Token</dt><dd id="t-token" aria-live="polite">Not minted yet</dd>
+            </dl>
+            <p class="stamp" id="stamp" hidden>Paid</p>
+          </div>
+        </section>
+      </div>
+
+      <section id="pay" hidden aria-labelledby="pay-title">
+        <h2 id="pay-title">Send the payment</h2>
+        <button type="button" id="noir">Pay with Noir Wallet</button>
+        <p id="pay-status" class="hint" role="status"></p>
+        <details>
+          <summary>Pay from another Zcash testnet wallet</summary>
+          <p class="hint">Send the exact amount to this address with this memo, shielded.</p>
+          <dl class="manual">
+            <dt>Address</dt><dd><code id="m-address"></code><button type="button" data-copy="m-address">Copy</button></dd>
+            <dt>Amount</dt><dd><code id="m-amount"></code><button type="button" data-copy="m-amount">Copy</button></dd>
+            <dt>Memo</dt><dd><code id="m-memo"></code><button type="button" data-copy="m-memo">Copy</button></dd>
+          </dl>
+          <p><a id="m-uri">Open in a wallet that reads zcash: links</a></p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

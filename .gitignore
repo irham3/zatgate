@@ -1,0 +1,11 @@
+node_modules/
+dist/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.env
+.env.*
+!.env.example
+evidence.jsonl
+graphify-out/
+contracts/lib/
