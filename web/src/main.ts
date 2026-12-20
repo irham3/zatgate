@@ -88,6 +88,7 @@ function discardOrder(): void {
   window.clearTimeout(poll);
   el('pay').hidden = true;
   el('stamp').hidden = true;
+  el('code').innerHTML = '';
   el('token').textContent = 'The order changed. Create it again.';
 }
 
@@ -108,6 +109,7 @@ function writeOrder(): { memo: string; amount: string } | null {
   setTicket({ amount: `${amount} TAZ`, memo, pass: selected.dataset.name ?? '', owner: recipient, ref });
   el('step-memo').textContent = memo;
   el('step-ref').textContent = ref;
+  void import('./pool.ts').then(({ barcode }) => (el('code').innerHTML = barcode(ref)));
   el('step-ref').dataset.written = 'true';
   return { memo, amount };
 }
@@ -166,6 +168,8 @@ function start(): void {
   startSmoothScroll();
   startTicket(el('viewer'), el('viewer-note'));
   traceSteps(el('steps'), el('rail'));
+  // The background is decoration on top of a working page, so it loads after it.
+  void import('./pool.ts').then(({ startPool }) => startPool(el<HTMLCanvasElement>('pool'), () => el('step-memo').textContent ?? ''));
 
   const config = loadConfig();
   form.addEventListener('submit', (event) => {
