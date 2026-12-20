@@ -72,6 +72,7 @@ Deploying and the testnet run are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 - Underpayments are not minted and are not refunded automatically.
 - Someone watching both chains can correlate timing: a shielded transaction shortly before a mint.
 - Testnet only. The page refuses mainnet Zcash addresses.
+- `npm audit` reports advisories in dependencies pulled in by the wallet adapter (its swap and lending SDKs). Zatgate imports only the wallet entry point.
 - Unaudited.
 
 ## Layout
