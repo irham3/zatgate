@@ -18,21 +18,22 @@ function privateKey(name: string): Hex {
   return value;
 }
 
-function height(name: string): number {
-  const value = Number(required(name));
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a block height`);
+/** A typo such as `abc` or `0` would otherwise stop the scan silently or spin the loop. */
+function positive(name: string, fallback?: number): number {
+  const value = Number(process.env[name] || fallback || required(name));
+  if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a whole number above zero`);
   return value;
 }
 
 export function loadConfig() {
   return {
     viewingKey: required('ZEC_UFVK'),
-    startHeight: height('ZEC_START_HEIGHT'),
+    startHeight: positive('ZEC_START_HEIGHT'),
     grpcUrl: process.env.ZEC_GRPC_URL ?? 'https://testnet.zec.rocks:443',
     contract: address('PASS_ADDRESS'),
     attesterKey: privateKey('ATTESTER_PRIVATE_KEY'),
     rpcUrl: process.env.BSC_RPC_URL ?? 'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
-    confirmations: Number(process.env.ZEC_CONFIRMATIONS ?? 1),
-    pollMs: Number(process.env.POLL_SECONDS ?? 30) * 1000,
+    confirmations: positive('ZEC_CONFIRMATIONS', 1),
+    pollMs: positive('POLL_SECONDS', 30) * 1000,
   };
 }
