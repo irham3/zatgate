@@ -1,5 +1,21 @@
 # Design references
 
+## Proposed redesign: the canal lock
+
+Opened on 23 December 2026, before the preview was built. The preview is not in the product yet. Nothing was downloaded into the project.
+
+| Reference | Seen | Taken |
+|---|---|---|
+| [Welland Canal Illustration](https://dribbble.com/shots/7078323-Welland-Canal-Illustration), Harrison Schell | Lock chambers in perspective, flat light, few colours | The canal cut open along its length, with solid earth below |
+| [Water Lock Diagram](https://dribbble.com/shots/4813911-Water-Lock-Diagram), Harrison Schell | Section view, gates, two water levels step by step | One boat and one gate explain the order of events |
+| [Neon Narrowboat](https://dribbble.com/shots/3766164-Neon-Narrowboat), Daniel Yeomans | Side-on narrowboat, strong red, turquoise water | The boat's side is a readable surface, so the pass and address are painted there |
+| [Wyrley & Essington Canal](https://dribbble.com/shots/832879-Wyrley-Essington-Canal), Mike Jones | Canal signwriting in slab letters | Slab headings on painted boards |
+| [Marlune Ocean Data](https://dribbble.com/shots/27980833-Website-Design-Marlune-Ocean-Data), TKV Creatographics (thumbnail only) | A headline partly under water | Water as the divider between what can and can't be read |
+
+Opaque navy water is Zcash and clear turquoise water is BNB Chain. The ZEC crate leaves the boat on the Zcash side, because the coin never crosses. Pinterest refused the request and Behance showed a CAPTCHA, so neither was used.
+
+## Current page
+
 The page's first redesign was done before this collection, so these did not shape it. They are a check on the current page (see screenshot-desktop.png) and a source for small refinements. Each link below was opened on 20 December 2026. Nothing was downloaded.
 
 ## 1. Verdiqt, "Sign and tear the lock ticket" (Awwwards)
