@@ -10,7 +10,9 @@ Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs 
 
 [Live page](https://zatgate.vercel.app) (preview mode) · Demo video: not recorded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
-![The checkout page in preview mode: the Zcash side shows From, Amount and Memo as private, the BNB Chain side shows the pass, its owner and the memo hash](docs/hero.png)
+![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
+
+There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC.
 
 ## The problem
 
@@ -18,9 +20,11 @@ Buying something on BNB Chain ties the purchase to your wallet, and through it t
 
 ## Try it
 
-Open https://zatgate.vercel.app, press "New" next to the address field, then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
+Open https://zatgate.vercel.app and press "Watch a payment" to follow one order from Zcash to BNB Chain. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Switch between You, Merchant and Outsiders to see who can read each line.
 
-The page is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
+![The checkout after an order is written, with the private Zcash lines beside the public BNB Chain lines](docs/checkout.png)
+
+The checkout is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
 
 ## Hackathon requirements
 
@@ -175,7 +179,16 @@ npm run watch
 
 ## Addresses and transaction hashes
 
-None of our own yet. They will be listed here after the testnet run. The [submission sheet](docs/submission.md) shows what can be checked today.
+The watcher's library decrypts these four real shielded payments. `npm run prove:testnet-read` repeats it, and only reads.
+
+| Block | Zcash testnet transaction | Decrypted amount |
+|---|---|---|
+| 4,748,101 | [700a3016…4b50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) | 0.001 TAZ |
+| 4,748,116 | [bf0ada9d…f75701](https://testnet.zecblock.com/tx/bf0ada9d6e0b3cac984274c5658afc6315e10f75ae7fe671323c937e9cf75701) | 0.05 TAZ |
+| 4,748,153 | [9b466dc2…3fab75](https://testnet.zecblock.com/tx/9b466dc2bba75fcbe94a37851665566d9d35edb34bc745ef4f184ac3e63fab75) | 0.01 TAZ |
+| 4,748,167 | [3767a3af…6874e9](https://testnet.zecblock.com/tx/3767a3afbc82293dd3850841ce039ea57de5dd609780e7a620599d71616874e9) | 0.2595 TAZ |
+
+Other people sent them to a public test wallet, so they carry no order. No payment of ours has crossed from Zcash testnet to BSC testnet yet, and no contract of ours is deployed. The [submission sheet](docs/submission.md) keeps the full list.
 
 ## Layout
 
@@ -183,7 +196,7 @@ None of our own yet. They will be listed here after the testnet run. The [submis
 |---|---|
 | `contracts/` | `ZecPayable`, `ShieldedPass`, tests, deploy script |
 | `watcher/` | reads payments with the viewing key, settles on BSC |
-| `web/` | static checkout page |
+| `web/` | static site: landing page, checkout, 404 |
 | `shared/` | memo format, ABI, chain |
 
 Licensed under [MIT](LICENSE).

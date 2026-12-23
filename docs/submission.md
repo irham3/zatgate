@@ -2,6 +2,8 @@
 
 BNB Chain Privacy Hackathon, track Shielded Labs × NoirWallet: Bringing ZEC to BNB Chain. Requirements are taken from the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), read on 23 December 2026. "Met" means a reader can check it today.
 
+Zatgate has no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC.
+
 ## Requirements
 
 | Requirement | Where | State |
@@ -9,7 +11,7 @@ BNB Chain Privacy Hackathon, track Shielded Labs × NoirWallet: Bringing ZEC to 
 | At least one verifiable end-to-end flow with a meaningful connection to BNB Chain | [watcher](../watcher/main.ts), [ZecPayable](../contracts/src/ZecPayable.sol) | **Not met.** Each half is proven on its own (below). No single payment has crossed from Zcash testnet to BSC testnet |
 | Native ZEC (encouraged) | Shielded payment with the order in the memo | Built. Real testnet notes are decrypted, but none was ours |
 | NoirWallet Zcash Wallet Adapter (encouraged) | [web/src/zcash.ts](../web/src/zcash.ts) | Built. Tried with a stand-in for the extension, not with Noir itself |
-| Accessible demo or reproducible run instructions | [Live page](https://zatgate.vercel.app), [Run it](../README.md#run-it) | Met. The live page is in preview mode |
+| Accessible demo or reproducible run instructions | [Live page](https://zatgate.vercel.app), [Run it](../README.md#run-it) | Met. The first screen plays one payment as a demo. The checkout is in preview mode |
 | GitHub repository with setup and integration instructions | [README](../README.md) | Met |
 | Verifiable evidence of the ZEC flow, such as transaction hashes | [Evidence](#evidence) | **Partly met.** No transaction of ours yet |
 | Problem, ZEC use case and value to BNB Chain | [README](../README.md#the-problem) | Met |
@@ -20,9 +22,18 @@ BNB Chain Privacy Hackathon, track Shielded Labs × NoirWallet: Bringing ZEC to 
 
 | Claim | Check it | Real | Simulated |
 |---|---|---|---|
-| The watcher's library decrypts shielded testnet payments | `npm run prove:testnet-read` | Four payments on Zcash testnet, for example [700a3016…50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) in block 4,748,101 | Nothing. The payments are strangers' payments to a public test phrase and carry no order |
+| The watcher's library decrypts shielded testnet payments | `npm run prove:testnet-read` | Four payments on Zcash testnet, for example [700a3016…50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) in block 4,748,101 | Nothing. The payments are strangers' payments to a public test phrase and carry no order. They were mined after testnet moved to NU8 at [block 4,726,000](https://github.com/zcash/librustzcash/blob/main/components/zcash_protocol/CHANGELOG.md) |
 | A payment becomes a pass once, at the right price, for the right key | `npm run prove:local` | Deploy script, watcher, contract | The chain is local and the Zcash notes are written by the script |
 | Memo parsing, viewer rules and contract rules | `npm test` | The shipped code | |
+
+The four payments:
+
+| Block | Zcash testnet transaction | Decrypted amount |
+|---|---|---|
+| 4,748,101 | [700a3016…4b50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) | 0.001 TAZ |
+| 4,748,116 | [bf0ada9d…f75701](https://testnet.zecblock.com/tx/bf0ada9d6e0b3cac984274c5658afc6315e10f75ae7fe671323c937e9cf75701) | 0.05 TAZ |
+| 4,748,153 | [9b466dc2…3fab75](https://testnet.zecblock.com/tx/9b466dc2bba75fcbe94a37851665566d9d35edb34bc745ef4f184ac3e63fab75) | 0.01 TAZ |
+| 4,748,167 | [3767a3af…6874e9](https://testnet.zecblock.com/tx/3767a3afbc82293dd3850841ce039ea57de5dd609780e7a620599d71616874e9) | 0.2595 TAZ |
 
 What these two scripts leave open: Noir sending the order memo, and the same payment settling on BSC testnet.
 
@@ -33,7 +44,7 @@ What these two scripts leave open: Noir sending the order memo, and the same pay
 | Functionality | Page, watcher and contract work together on a local chain | No public testnet run |
 | Practical ZEC adoption | A ZEC holder pays from a Zcash wallet and needs no BNB, bridge or EVM wallet | No merchant uses it yet |
 | Value to the BNB Chain ecosystem | Any contract accepts ZEC by inheriting one base contract and filling in one hook | The contract trusts the merchant's watcher |
-| User experience | One payment. The page writes the memo | Testnet confirmations take minutes |
+| User experience | One payment. The page writes the memo, and shows what the buyer, the merchant and outsiders can each read | Testnet confirmations take minutes |
 | Adoption potential | MIT licence, no fee, no token, no hosted service | Mainnet needs an audit and a refund path |
 
 ## The idea

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0f211b" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7cf93" />
     <title>Zatgate: take shielded ZEC in a BNB Chain contract</title>
     <meta name="description" content="Testnet checkout where a shielded Zcash payment mints a pass on BNB Chain. See which lines of the order stay private and which become public." />
     <link rel="canonical" href="https://zatgate.vercel.app/" />
@@ -13,168 +13,154 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://zatgate.vercel.app/" />
     <meta property="og:image" content="https://zatgate.vercel.app/og.png" />
-    <meta property="og:image:alt" content="Zatgate: a ticket split by a Z-shaped tear line" />
+    <meta property="og:image:alt" content="A canal lock: a boat carries a ZEC payment on Zcash, and a shop stall on BNB Chain hands out the pass" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Zatgate","url":"https://zatgate.vercel.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Testnet checkout where a shielded Zcash payment mints a pass on BNB Chain."}</script>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/landing.ts"></script>
   </head>
   <body>
-    <a class="skip" href="#order">Skip to the order</a>
-    <header>
-      <a class="brand" href="./"><img src="./logo.svg" alt="Zatgate" width="120" height="28" /></a>
-      <nav aria-label="Page">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/"><img src="/logo.svg" alt="Zatgate" width="137" height="38" /></a>
+      <nav aria-label="Main">
         <a href="#how">How it works</a>
+        <a href="#build">Build with it</a>
         <a href="#limits">Limits</a>
-        <a href="https://github.com/irham3/zatgate">Source</a>
+        <a class="board-link" href="/checkout.html"><span><span class="wide">Try the </span>checkout</span> <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></a>
       </nav>
     </header>
-    <main>
-      <div class="booth">
-        <div class="intro">
-          <h1>Pay in shielded ZEC. Get the pass on BNB Chain.</h1>
-          <p class="lede">A checkout for BNB Chain contracts. The buyer signs with a Zcash wallet only: no BNB, no EVM wallet connection. Testnet.</p>
+    <main id="main">
+      <section class="lock" aria-labelledby="h1">
+        <canvas class="water" id="hero" aria-hidden="true"></canvas>
+        <div class="sky">
+          <h1 id="h1"><span>Pay a BNB Chain shop</span> <span>with private ZEC</span></h1>
+          <p>Send ZEC from a Zcash wallet. The shop's contract gives the pass to any address you pick. BNB Chain never sees who paid</p>
         </div>
-        <div class="viewbar">
-          <h2 id="ticket-title">Read your order as</h2>
-          <fieldset id="viewer" class="viewer">
-            <legend class="sr">Who is looking</legend>
-            <label><input type="radio" name="viewer" value="buyer" checked /><span>You</span></label>
-            <label><input type="radio" name="viewer" value="merchant" /><span>The merchant</span></label>
-            <label><input type="radio" name="viewer" value="public" /><span>Anyone on BSC</span></label>
-          </fieldset>
-          <p id="viewer-note" class="hint" aria-live="polite"></p>
+        <div class="names" id="names" aria-hidden="true" hidden>
+          <b class="river" data-at="zcash">Zcash<i>private</i></b>
+          <b class="river clear" data-at="bnb">BNB Chain<i>public</i></b>
+          <b class="tag" data-at="payment">You pay 0.001 ZEC</b>
+          <b class="tag" data-at="pass" hidden>You get the day pass</b>
+          <b class="tag" data-at="merchant">Merchant</b>
+          <b class="tag" data-at="contract">Shop contract</b>
+          <b class="tag" data-at="public">Outsiders</b>
         </div>
-
-        <div class="bridge">
-          <div class="gate">
-          <div id="notice" class="notice" role="status" hidden>
-            <p><strong id="notice-title"></strong> <span id="notice-text"></span></p>
-            <button type="button" id="retry" class="quiet" hidden>Try again</button>
+        <div class="earth" id="panel">
+          <div class="works">
+            <p id="where" aria-live="polite">You have ZEC. The shop sells event passes</p>
+            <button id="work" class="paddle" type="button"><span id="work-label">Watch a payment</span><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button>
+            <label class="scrub"><span>Or drag through it</span><input type="range" id="gate" min="0" max="200" value="0" /></label>
+            <small>A demo. No coins move here</small>
           </div>
-
-          <form id="order" novalidate>
-            <fieldset>
-              <legend>Pass</legend>
-              <div id="items"></div>
-            </fieldset>
-            <label for="recipient">BSC address that receives it</label>
-            <div class="address">
-              <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint" />
-              <button type="button" id="sample" class="quiet" aria-label="Fill in a new throwaway address">New</button>
-            </div>
-            <p id="recipient-hint" class="hint">This address is public on BNB Chain. A new one keeps the pass unlinked from your other activity.</p>
-            <p id="recipient-error" class="error" role="alert" hidden>Enter a BSC address: 0x and 40 characters, with a valid checksum.</p>
-            <button type="submit" id="submit" disabled>Create payment</button>
-          </form>
-          </div>
-          <section class="band zcash" aria-labelledby="zcash-title">
-            <canvas id="pool" aria-hidden="true"></canvas>
-            <div class="stub">
-              <h3 id="zcash-title">Shielded on Zcash</h3>
-              <dl>
-                <dt>From</dt><dd data-field="from"></dd>
-                <dt>Amount</dt><dd data-field="amount"></dd>
-                <dt>Memo</dt><dd data-field="memo" class="mono"></dd>
-              </dl>
-            </div>
-          </section>
-          <section class="band bnb" aria-labelledby="bnb-title">
-            <div class="stub">
-              <h3 id="bnb-title">Public on BNB Chain</h3>
-              <dl>
-                <dt>Pass</dt><dd data-field="pass"></dd>
-                <dt>Owner</dt><dd data-field="owner" class="mono"></dd>
-                <dt>Memo hash</dt><dd data-field="ref" class="mono"></dd>
-              </dl>
-              <div id="code" class="code"></div>
-              <p id="token" class="token" aria-live="polite" data-state="idle">Not minted</p>
-              <p class="stamp" id="stamp" hidden>Paid</p>
-            </div>
-          </section>
+          <table class="sight" id="sight">
+            <caption>Who can see it</caption>
+            <thead><tr><td></td>
+              <th scope="col"><label><input type="radio" name="reader" value="buyer" checked /><span>You</span></label></th>
+              <th scope="col"><label><input type="radio" name="reader" value="merchant" /><span>Merchant</span></label></th>
+              <th scope="col"><label><input type="radio" name="reader" value="public" /><span>Outsiders</span></label></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Who paid</th><td data-field="from" data-who="buyer">you</td><td data-field="from" data-who="merchant" class="shut">Hidden</td><td data-field="from" data-who="public" class="shut">Hidden</td></tr>
+              <tr><th scope="row">Amount</th><td data-field="amount" data-who="buyer">0.001 ZEC</td><td data-field="amount" data-who="merchant">0.001 ZEC</td><td data-field="amount" data-who="public" class="shut">Hidden</td></tr>
+              <tr><th scope="row">Pass holder</th><td data-field="owner" data-who="buyer">not yet</td><td data-field="owner" data-who="merchant">not yet</td><td data-field="owner" data-who="public">not yet</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-
-      <section id="pay" hidden aria-labelledby="pay-title">
-        <h2 id="pay-title">Send the payment</h2>
-        <button type="button" id="noir">Pay with Noir Wallet</button>
-        <p id="pay-status" class="hint" role="status"></p>
-        <details>
-          <summary>Pay from another Zcash testnet wallet</summary>
-          <p class="hint">Send the exact amount to this address with this memo, shielded.</p>
-          <dl class="manual">
-            <dt>Address</dt><dd><code id="m-address"></code><button type="button" class="quiet" data-copy="m-address"><span aria-hidden="true">Copy</span><span class="sr">Copy address</span></button></dd>
-            <dt>Amount</dt><dd><code id="m-amount"></code><button type="button" class="quiet" data-copy="m-amount"><span aria-hidden="true">Copy</span><span class="sr">Copy amount</span></button></dd>
-            <dt>Memo</dt><dd><code id="m-memo"></code><button type="button" class="quiet" data-copy="m-memo"><span aria-hidden="true">Copy</span><span class="sr">Copy memo</span></button></dd>
-          </dl>
-          <p id="copy-status" class="hint" role="status"></p>
-          <p><a id="m-uri">Open in a wallet that reads zcash: links</a></p>
-        </details>
       </section>
 
-      <section id="how" aria-labelledby="how-title">
-        <h2 id="how-title">From a private payment to a public pass</h2>
-        <p id="example-note" class="hint">Example values. Preview an order above and this walk-through uses yours.</p>
-        <div class="trace">
-          <span class="track" aria-hidden="true"><span id="rail"></span></span>
-          <ol id="steps">
-            <li>
-              <div>
-                <h3>The page writes a memo</h3>
-                <p>It names the pass, your BSC address and a random number.</p>
-              </div>
-              <div class="exhibit">
-                <h4>In your browser</h4>
-                <code id="step-memo">zg1:1:0xYourBscAddress:0123456789abcdef</code>
-              </div>
-            </li>
-            <li>
-              <div>
-                <h3>Your wallet pays, shielded</h3>
-                <p>Zcash records a transaction. Sender, receiver, amount and memo are encrypted.</p>
-              </div>
-              <div class="exhibit">
-                <h4>What the Zcash chain shows</h4>
-                <dl><dt>Sender</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Receiver</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Amount</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Memo</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd></dl>
-              </div>
-            </li>
-            <li>
-              <div>
-                <h3>The merchant reads it with a viewing key</h3>
-                <p>A watcher decrypts incoming notes and checks the amount against the price on the contract. The key cannot spend.</p>
-              </div>
-              <div class="exhibit">
-                <h4>What the merchant sees</h4>
-                <dl><dt>Sender</dt><dd><span class="bar"><span class="sr">encrypted</span></span></dd><dt>Amount</dt><dd id="step-amount">0.001 TAZ</dd><dt>Memo</dt><dd>opened, names the pass and owner</dd></dl>
-              </div>
-            </li>
-            <li>
-              <div>
-                <h3>The contract mints</h3>
-                <p>The watcher calls <code>settle</code> and pays the gas. BNB Chain stores the owner and a hash of the memo.</p>
-              </div>
-              <div class="exhibit">
-                <h4>What BNB Chain keeps</h4>
-                <dl><dt>Owner</dt><dd id="step-owner" class="mono">0xYourBscAddress</dd><dt>Memo hash</dt><dd><code id="step-ref">keccak256(memo)</code></dd></dl>
-              </div>
-            </li>
+      <section class="flight" id="how" aria-labelledby="how-title">
+        <div class="flight-view">
+          <canvas class="water" id="flight" aria-hidden="true"></canvas>
+          <h2 id="how-title" class="board">What happens to your payment</h2>
+          <ol class="steps" id="steps">
+            <li><h3>The page writes a memo</h3><p>It names the pass, your BSC address and a random number</p><code id="step-memo">zg1:1:0xYourBscAddress:0123456789abcdef</code></li>
+            <li><h3>Your wallet pays, shielded</h3><p>Zcash records the payment and shows none of it</p><code>sender, amount, memo: encrypted</code></li>
+            <li><h3>The merchant opens it with a viewing key</h3><p>The key reads the amount and memo and can't spend. The ZEC stays with the merchant on Zcash</p><code>0.001 ZEC paid, 0.001 ZEC asked</code></li>
+            <li><h3>The contract mints the pass</h3><p>The merchant pays the gas. BNB Chain keeps the pass owner and a hash of the memo</p><code id="step-ref">keccak256(memo)</code></li>
           </ol>
         </div>
       </section>
 
-      <section id="limits" aria-labelledby="limits-title">
+      <section class="gauge" aria-labelledby="gauge-title">
+        <div class="gauge-words">
+          <h2 id="gauge-title">Pay too little and the gate stays shut</h2>
+          <p>A day pass costs 0.001 ZEC. The merchant's watcher checks the amount, and the contract refuses a payment it has already used</p>
+          <div class="pour">
+            <label for="payment">Payment</label>
+            <output id="paid" for="payment">0.0006 ZEC</output>
+            <input type="range" id="payment" min="2" max="20" value="6" />
+          </div>
+          <div class="actions">
+            <button class="paddle" id="send" type="button"><span>Send it</span><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button>
+            <button class="plain" id="again" type="button" disabled><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M228,48V96a12,12,0,0,1-12,12H168a12,12,0,0,1,0-24h19l-7.8-7.8a75.55,75.55,0,0,0-53.32-22.26h-.43A75.49,75.49,0,0,0,72.39,75.57,12,12,0,1,1,55.61,58.41a99.38,99.38,0,0,1,69.87-28.47H126A99.42,99.42,0,0,1,196.2,59.23L204,67V48a12,12,0,0,1,24,0ZM183.61,180.43a75.49,75.49,0,0,1-53.09,21.63h-.43A75.55,75.55,0,0,1,76.77,179.8L69,172H88a12,12,0,0,0,0-24H40a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V189l7.8,7.8A99.42,99.42,0,0,0,130,226.06h.56a99.38,99.38,0,0,0,69.87-28.47,12,12,0,0,0-16.78-17.16Z"/></svg> Send the same one twice</button>
+          </div>
+          <p class="log" id="log" aria-live="polite">Nothing sent yet</p>
+        </div>
+    <svg class="chamber" id="chamber" viewBox="0 0 720 560" role="img" aria-label="A stack of ZEC crates beside a gate. The gate opens when the stack reaches the price">
+      <defs>
+        <pattern id="bricks" width="72" height="48" patternUnits="userSpaceOnUse"><rect width="72" height="48" fill="#d08261"/><g fill="#b5432c"><rect x="1" y="1" width="70" height="22"/><rect x="37" y="25" width="70" height="22"/><rect x="-35" y="25" width="70" height="22" fill="#a53a26"/></g></pattern>
+        <clipPath id="under"><rect y="44" width="720" height="460"/></clipPath>
+        <clipPath id="tank"><rect x="60" y="40" width="430" height="452"/></clipPath>
+        <clipPath id="beyond"><rect x="526" y="40" width="194" height="452"/></clipPath>
+      </defs>
+      <rect x="0" y="40" width="720" height="520" fill="url(#bricks)"/>
+            <rect x="0" y="492" width="720" height="68" fill="#431009"/>
+      <g clip-path="url(#beyond)"><path fill="#3fc0b8" fill-opacity=".86" d="M526 389H720V560H526Z"/></g>
+      <g id="vessel" transform="translate(88 297)"><path d="M96 0h238c26 0 42-8 52-34l-54 8H92z" fill="#14263d"/><path d="M96-26h232l4 8H94z" fill="#e4512f"/><rect x="124" y="-78" width="126" height="54" fill="#e4512f"/><rect x="118" y="-86" width="138" height="9" fill="#fff3dc"/><circle cx="152" cy="-51" r="14" fill="#ffd98a"/><circle cx="152" cy="-51" r="10" fill="#12304d"/><circle cx="220" cy="-51" r="14" fill="#ffd98a"/><circle cx="220" cy="-51" r="10" fill="#12304d"/><g id="vessel-pass" visibility="hidden"><rect x="152" y="-128" width="70" height="42" fill="#fff3dc"/><rect x="152" y="-128" width="70" height="12" fill="#c93c1b"/><text x="187" y="-94" text-anchor="middle" font-family="Bevan, serif" font-size="19" fill="#14263d">PASS</text></g></g>
+      <g clip-path="url(#tank)"><path fill="#12304d" fill-opacity=".93" d="M60 285H490V560H60Z"/></g>
+      <g clip-path="url(#under)"><g id="leaf"><rect x="490" y="60" width="36" height="432" fill="#2a2a33"/><path d="M490 110h36v14h-36zM490 420h36v14h-36z" fill="#fff3dc"/></g></g>
+      <rect x="0" y="22" width="720" height="24" fill="#fff3dc"/>
+      <g id="crates"><g><rect x="68" y="471.3" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="471.3" width="66" height="4" fill="#b97a1f"/></g><g><rect x="68" y="450.6" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="450.6" width="66" height="4" fill="#b97a1f"/></g><g><rect x="68" y="429.9" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="429.9" width="66" height="4" fill="#b97a1f"/></g><g><rect x="68" y="409.2" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="409.2" width="66" height="4" fill="#b97a1f"/></g><g><rect x="68" y="388.5" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="388.5" width="66" height="4" fill="#b97a1f"/></g><g><rect x="68" y="367.8" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="367.8" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="347.1" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="347.1" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="326.4" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="326.4" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="305.7" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="305.7" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="285.0" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="285.0" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="264.3" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="264.3" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="243.6" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="243.6" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="222.9" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="222.9" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="202.2" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="202.2" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="181.5" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="181.5" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="160.8" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="160.8" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="140.1" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="140.1" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="119.4" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="119.4" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="98.7" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="98.7" width="66" height="4" fill="#b97a1f"/></g><g visibility="hidden"><rect x="68" y="78.0" width="66" height="20.7" fill="#f2b63c"/><rect x="68" y="78.0" width="66" height="4" fill="#b97a1f"/></g></g>
+      <path d="M60 268h186l18 17-18 17H60z" fill="#ffd04d"/><text x="74" y="291" fill="#14263d" font-family="Atkinson Hyperlegible Next, sans-serif" font-weight="700" font-size="17">Price: 0.001 ZEC</text>
+    </svg>
+      </section>
+
+      <section class="slate" id="build" aria-labelledby="build-title">
+        <div class="slate-words">
+          <h2 id="build-title">Take ZEC in your own contract</h2>
+          <p>Inherit <code>ZecPayable</code> and say what happens once the ZEC is in</p>
+          <a class="paddle" href="https://github.com/irham3/zatgate"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z"/></svg><span>Read the source</span></a>
+        </div>
+        <figure class="chalk">
+          <button type="button" class="copy" data-copy="solidity"><span aria-hidden="true">Copy</span><span class="sr">Copy the contract</span></button>
+          <p id="copy-status" class="sr" role="status"></p>
+          <pre tabindex="0"><code id="solidity">import {ZecPayable} from "./ZecPayable.sol";
+
+contract MyShop is ZecPayable {
+    constructor(address attester_) ZecPayable(attester_) {}
+
+    function _onZecPaid(
+        address recipient,
+        uint32 itemId,
+        bytes32 orderRef
+    ) internal override {
+        <mark>// unlock, mint, credit</mark>
+    }
+}</code></pre>
+        </figure>
+      </section>
+
+      <section class="signs" id="limits" aria-labelledby="limits-title">
         <h2 id="limits-title">What you have to trust</h2>
         <ul>
-          <li>The contract cannot check a shielded payment itself. It trusts the merchant's watcher, as you already trust a shop to hand over what you paid for.</li>
-          <li>Someone watching both chains can link a mint to a shielded transaction by its timing.</li>
-          <li>Underpayments are not minted and are not refunded automatically.</li>
-          <li>Testnet only and unaudited. The page refuses mainnet Zcash addresses.</li>
+          <li><h3>The merchant</h3><p>The contract can't check a Zcash payment itself. It believes the merchant's watcher</p></li>
+          <li><h3>Your timing</h3><p>Someone watching both chains can pair a payment with a pass minted seconds later</p></li>
+          <li><h3>The exact price</h3><p>A payment under the price isn't minted, and isn't refunded automatically</p></li>
+          <li><h3>Testnet only</h3><p>Unaudited. The page refuses mainnet Zcash addresses</p></li>
         </ul>
+        <svg class="towpath" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C240 20 420 80 720 50S1210 20 1440 56V150H0Z" fill="#a9b65c"/><path d="M0 96C300 70 520 112 800 90S1240 74 1440 96V150H0Z" fill="#e7c792"/></svg>
       </section>
     </main>
-    <footer>
-      <p>Built for the BNB Chain Privacy Hackathon. <a href="https://github.com/irham3/zatgate">Contracts and watcher on GitHub</a>.</p>
+
+    <footer class="pool">
+      <h2>What is real today</h2>
+      <dl>
+        <div><dt><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg> Read on Zcash testnet</dt><dd>The watcher's library decrypted four shielded payments: <a href="https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd">700a3016…</a>, <a href="https://testnet.zecblock.com/tx/bf0ada9d6e0b3cac984274c5658afc6315e10f75ae7fe671323c937e9cf75701">bf0ada9d…</a>, <a href="https://testnet.zecblock.com/tx/9b466dc2bba75fcbe94a37851665566d9d35edb34bc745ef4f184ac3e63fab75">9b466dc2…</a>, <a href="https://testnet.zecblock.com/tx/3767a3afbc82293dd3850841ce039ea57de5dd609780e7a620599d71616874e9">3767a3af…</a>. Other people sent them, so they carry no order</dd></div>
+        <div><dt><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg> Proven on a local chain</dt><dd>Contract, watcher and minting, with a simulated Zcash payment</dd></div>
+        <div><dt><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,75.64V40a20,20,0,0,0-20-20H72A20,20,0,0,0,52,40V76a20.1,20.1,0,0,0,8,16l48,36L60,164a20.1,20.1,0,0,0-8,16v36a20,20,0,0,0,20,20H184a20,20,0,0,0,20-20V180.36a20.13,20.13,0,0,0-7.94-16L147.9,128l48.16-36.4A20.13,20.13,0,0,0,204,75.64ZM180,44V72H76V44Zm-52,69L105.33,96h45.1Zm52,99H76V182l40-30v16a12,12,0,0,0,24,0V152.11l40,30.24Z"/></svg> Not yet</dt><dd>One live payment from Zcash testnet to BSC testnet. There is no transaction hash of ours to show</dd></div>
+      </dl>
+      <p class="end"><a href="/checkout.html">Try the checkout <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></a><a href="https://github.com/irham3/zatgate/blob/main/docs/submission.md">Evidence <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a><a href="https://github.com/irham3/zatgate">GitHub <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a><span>Built for the BNB Chain Privacy Hackathon</span></p>
     </footer>
   </body>
 </html>
