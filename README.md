@@ -8,7 +8,7 @@
 
 Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
 
-[Live page](https://zatgate.vercel.app) (preview mode) · Demo video: not recorded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
+[Live page](https://zatgate.vercel.app) (preview mode) · Demo video: recorded, not uploaded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
 ![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
 
