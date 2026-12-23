@@ -1,0 +1,56 @@
+# Submission sheet
+
+BNB Chain Privacy Hackathon, track Shielded Labs × NoirWallet: Bringing ZEC to BNB Chain. Requirements are taken from the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), read on 23 December 2026. "Met" means a reader can check it today.
+
+## Requirements
+
+| Requirement | Where | State |
+|---|---|---|
+| At least one verifiable end-to-end flow with a meaningful connection to BNB Chain | [watcher](../watcher/main.ts), [ZecPayable](../contracts/src/ZecPayable.sol) | **Not met.** Each half is proven on its own (below). No single payment has crossed from Zcash testnet to BSC testnet |
+| Native ZEC (encouraged) | Shielded payment with the order in the memo | Built. Real testnet notes are decrypted, but none was ours |
+| NoirWallet Zcash Wallet Adapter (encouraged) | [web/src/zcash.ts](../web/src/zcash.ts) | Built. Tried with a stand-in for the extension, not with Noir itself |
+| Accessible demo or reproducible run instructions | [Live page](https://zatgate.vercel.app), [Run it](../README.md#run-it) | Met. The live page is in preview mode |
+| GitHub repository with setup and integration instructions | [README](../README.md) | Met |
+| Verifiable evidence of the ZEC flow, such as transaction hashes | [Evidence](#evidence) | **Partly met.** No transaction of ours yet |
+| Problem, ZEC use case and value to BNB Chain | [README](../README.md#the-problem) | Met |
+| App website | https://zatgate.vercel.app | Met, preview mode |
+| X post and video pitch | | **Not met.** Both follow the testnet run |
+
+## Evidence
+
+| Claim | Check it | Real | Simulated |
+|---|---|---|---|
+| The watcher's library decrypts shielded testnet payments | `npm run prove:testnet-read` | Four payments on Zcash testnet, for example [700a3016…50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) in block 4,748,101 | Nothing. The payments are strangers' payments to a public test phrase and carry no order |
+| A payment becomes a pass once, at the right price, for the right key | `npm run prove:local` | Deploy script, watcher, contract | The chain is local and the Zcash notes are written by the script |
+| Memo parsing, viewer rules and contract rules | `npm test` | The shipped code | |
+
+What these two scripts leave open: Noir sending the order memo, and the same payment settling on BSC testnet.
+
+## Judging lines
+
+| Criterion | Our answer | Weak point |
+|---|---|---|
+| Functionality | Page, watcher and contract work together on a local chain | No public testnet run |
+| Practical ZEC adoption | A ZEC holder pays from a Zcash wallet and needs no BNB, bridge or EVM wallet | No merchant uses it yet |
+| Value to the BNB Chain ecosystem | Any contract accepts ZEC by inheriting one base contract and filling in one hook | The contract trusts the merchant's watcher |
+| User experience | One payment. The page writes the memo | Testnet confirmations take minutes |
+| Adoption potential | MIT licence, no fee, no token, no hosted service | Mainnet needs an audit and a refund path |
+
+## The idea
+
+- **Who and why now:** people who hold shielded ZEC and want something sold by a BSC contract. Today they swap or bridge first.
+- **Why privacy is essential:** an ordinary purchase shows the buyer's wallet, balance and history. Here BNB Chain never receives a payer address, because the payment stays in Zcash's shielded pool.
+- **Why both chains are the core:** the encrypted Zcash memo carries the order, and the BSC contract acts on it. Remove either and nothing is left.
+- **What is different:** the entries we read route ZEC through a swap to fund a BSC wallet. Zatgate does not swap. The merchant is paid in ZEC and the contract delivers.
+
+## Other entries on this track
+
+Read on 23 December 2026 from their public pages and READMEs. We did not run them.
+
+| Entry | What it shows | Executed ZEC transaction shown |
+|---|---|---|
+| [VeilIntent](https://www.hackquest.io/projects/VeilIntent-Xn44zE) | Signed NEAR Intents quotes from BNB to ZEC, split into tranches, and a ZIP-321 link builder | None found |
+| [VeilZec](https://github.com/newgodev/veilzec) | ZEC to BSC quotes through the Noir adapter, with a wallet simulator | None found |
+| [StealthRoute BNB](https://github.com/Yuu078/stealthroute-bnb) | Five BSC testnet transactions, plus ZEC quotes | None found |
+| [Veil](https://github.com/Prasannaverse13/veil-bnb-privacy) | Eight modules. Its README lists the ZEC swap as pending funds | None found |
+| [ZeroLine](https://github.com/PhucPM89/zeroline-bnb) | Hash-locked swap with a transparent Zcash script, and a BSC testnet withdrawal | None found |

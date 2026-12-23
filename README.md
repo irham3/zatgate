@@ -29,11 +29,11 @@ Track: Shielded Labs × NoirWallet (ZEC), BNB Chain Privacy Hackathon. "Met" mea
 | Requirement or judging line | Where | State |
 |---|---|---|
 | One verifiable end-to-end ZEC flow | [watcher](watcher/main.ts), [contracts](contracts/src/ZecPayable.sol) | Not met yet: no testnet transaction |
-| Meaningful connection to BNB Chain | [`ZecPayable`](contracts/src/ZecPayable.sol) lets any BSC contract accept shielded ZEC | Code written and tested locally |
-| Noir Wallet Zcash adapter (encouraged) | [web/src/zcash.ts](web/src/zcash.ts) | Wired, not tried against the extension |
+| Meaningful connection to BNB Chain | [`ZecPayable`](contracts/src/ZecPayable.sol) lets any BSC contract accept shielded ZEC | Built, and proven on a local chain with `npm run prove:local` |
+| Noir Wallet Zcash adapter (encouraged) | [web/src/zcash.ts](web/src/zcash.ts) | Built, tried with a stand-in wallet, not with the extension |
 | Demo or run instructions | [Live page](https://zatgate.vercel.app), [Run it](#run-it) | Preview mode only |
 | GitHub repo with setup | This README | Met |
-| Transaction hashes as evidence | [Addresses and transaction hashes](#addresses-and-transaction-hashes) | Not met yet |
+| Transaction hashes as evidence | [Submission sheet](docs/submission.md#evidence) | Partly: real testnet payments are decrypted, none of them ours |
 | Problem, ZEC use case, value to BNB Chain | [The problem](#the-problem), [Who it is for](#who-it-is-for) | Met |
 | Practical ZEC adoption | ZEC holders can buy from a BSC contract without bridging or selling | Designed, not proven on chain |
 | User experience | One Zcash payment, no BNB and no EVM wallet for the buyer | Visible in preview |
@@ -107,8 +107,8 @@ Before and after, for one pass bought by one buyer:
 | Part | State |
 |---|---|
 | Contracts | Written, with 4 Foundry tests. Not deployed on BSC testnet. |
-| Watcher | Written. Memo and amount handling is tested, and it settles simulated payments on a local chain. It has not yet decrypted a live Zcash payment. |
-| Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Not yet tried against the extension. |
+| Watcher | Written. Memo and amount handling is tested, and it settles simulated payments on a local chain. It decrypts real Zcash testnet payments made by others. It has not yet received an order. |
+| Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Accepting, rejecting, a missing wallet and a mainnet wallet were tried with a stand-in. Not yet tried against the extension. |
 | Live page | Preview mode: real memo and hash, computed in your browser. Planned prices. Nothing is sent. |
 
 ## Run it
@@ -149,6 +149,12 @@ This one runs the deploy script and the watcher against a local chain. The Zcash
 npm run prove:local
 ```
 
+This one decrypts four real payments on Zcash testnet with a public test key. It only reads.
+
+```bash
+npm run prove:testnet-read
+```
+
 ## Run it on testnet
 
 Use two fresh testnet keys. The deployer becomes the permanent `merchant`, who sets prices and can replace the watcher's key, so keep it off the server. The second key is the watcher's (`ATTESTER_ADDRESS`), which only settles and pays gas.
@@ -169,7 +175,7 @@ npm run watch
 
 ## Addresses and transaction hashes
 
-None yet. They will be listed here after the testnet run.
+None of our own yet. They will be listed here after the testnet run. The [submission sheet](docs/submission.md) shows what can be checked today.
 
 ## Layout
 
