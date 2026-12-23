@@ -107,7 +107,7 @@ Before and after, for one pass bought by one buyer:
 | Part | State |
 |---|---|
 | Contracts | Written, with 4 Foundry tests. Not deployed on BSC testnet. |
-| Watcher | Written. Memo and amount handling is tested. It has not yet decrypted a live Zcash payment. |
+| Watcher | Written. Memo and amount handling is tested, and it settles simulated payments on a local chain. It has not yet decrypted a live Zcash payment. |
 | Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Not yet tried against the extension. |
 | Live page | Preview mode: real memo and hash, computed in your browser. Planned prices. Nothing is sent. |
 
@@ -143,6 +143,12 @@ git clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin
 npm test
 ```
 
+This one runs the deploy script and the watcher against a local chain. The Zcash notes are simulated; the rest is the shipped code. It sends five payments and expects two passes.
+
+```bash
+npm run prove:local
+```
+
 ## Run it on testnet
 
 Use two fresh testnet keys. The deployer becomes the permanent `merchant`, who sets prices and can replace the watcher's key, so keep it off the server. The second key is the watcher's (`ATTESTER_ADDRESS`), which only settles and pays gas.
@@ -152,7 +158,7 @@ cast wallet import merchant --interactive
 ```
 
 ```bash
-ATTESTER_ADDRESS=0xWatcherAddress forge script script/Deploy.s.sol --root contracts --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 --account merchant --broadcast
+ATTESTER_ADDRESS=0xWatcherAddress forge script contracts/script/Deploy.s.sol --root contracts --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 --account merchant --broadcast
 ```
 
 Copy `.env.example` to `.env`, fill it in, then start the watcher:

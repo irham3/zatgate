@@ -11,6 +11,7 @@
     "build": "tsc && vite build",
     "lint": "eslint .",
     "test": "node --test test/*.test.ts && forge test --root contracts",
+    "prove:local": "node scripts/prove-local.ts",
     "watch": "node --env-file=.env watcher/main.ts"
   },
   "license": "MIT",
