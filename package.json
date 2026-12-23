@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "node --test test/*.test.ts && forge test --root contracts",
     "prove:local": "node scripts/prove-local.ts",
+    "prove:testnet-read": "node scripts/read-testnet.ts",
     "watch": "node --env-file=.env watcher/main.ts"
   },
   "license": "MIT",
