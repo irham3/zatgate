@@ -174,9 +174,9 @@ async function loadPrices(config: Config): Promise<void> {
   el('items').textContent = 'Reading prices from BSC testnet…';
   try {
     renderItems(await (await reading(config)).prices());
-  } catch (error) {
+  } catch {
     el('items').textContent = '';
-    notice(message(error), 'Could not read prices from BSC testnet.');
+    notice('Nothing can be paid until they load. Check your connection, then try again.', 'Could not read prices from BSC testnet.');
     retry.hidden = false;
   }
 }
