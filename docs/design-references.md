@@ -1,8 +1,8 @@
 # Design references
 
-## Proposed redesign: the canal lock
+## The canal lock (current design)
 
-Opened on 23 December 2026, before the preview was built. The preview is not in the product yet. Nothing was downloaded into the project.
+Opened on 23 December 2026, before the design was built. Nothing was downloaded into the project.
 
 | Reference | Seen | Taken |
 |---|---|---|
@@ -14,9 +14,36 @@ Opened on 23 December 2026, before the preview was built. The preview is not in 
 
 Opaque navy water is Zcash and clear turquoise water is BNB Chain. The ZEC crate leaves the boat on the Zcash side, because the coin never crosses. Pinterest refused the request and Behance showed a CAPTCHA, so neither was used.
 
-## Current page
+### What each object stands for
 
-The page's first redesign was done before this collection, so these did not shape it. They are a check on the current page (see screenshot-desktop.png) and a source for small refinements. Each link below was opened on 20 December 2026. Nothing was downloaded.
+| Object in the scene | Real thing | What its movement means |
+|---|---|---|
+| Navy, opaque water | Zcash's shielded pool | You can't see into it |
+| Turquoise, clear water | BNB Chain | Anyone can see the bed |
+| Boat and the person on it | The buyer and their order | Moving right is the order going through |
+| ZEC crate | The payment, 0.001 ZEC each | It is lifted off on the Zcash side and stays there |
+| Striped cover | Encryption | Drawn over the cargo when an outsider looks |
+| Person with the lantern, by the house | The merchant's watcher and its viewing key | The lantern grows when the merchant reads |
+| Gate | The merchant's check | It opens for a full, unused payment |
+| Stall | The shop's contract | The pass leaves it only after the check |
+| Pass card | The minted token | It lands on the boat |
+| Three people on the bank | Anyone reading BNB Chain | They wave when their column is selected |
+| Trees, hills, ducks, smoke, wheels | Nothing | Background |
+
+### Cold read
+
+Readers were fresh agents who saw only neutral screenshots of the first screen, desktop and phone. "Covered" means the logo, headline and intro were hidden.
+
+| Round | Product | Who it is for | Subject when covered | What confused them |
+|---|---|---|---|---|
+| 1, design preview | Right | Right | Right: private ZEC checkout, public pass | What the pass is for, an unlabelled slider, "Pay" against "Try the checkout", the boat cut off on a phone |
+| 2, built site | Right | Right | Right, same as above | "Pass is at" as a label, what the day pass opens, no merchant label on a phone |
+
+After round 1 the button became "Watch a payment", the slider got a label and the phone view got wider. After round 2 the row became "Pass holder" and the first line says the shop sells event passes. These last wording changes were not read again. Wrong or unsure guesses that remain: whether the merchant and the contract are one party, and what the wheels do.
+
+## The previous ticket design
+
+These were collected for the ticket page that the canal replaced. Each link below was opened on 20 December 2026. Nothing was downloaded.
 
 ## 1. Verdiqt, "Sign and tear the lock ticket" (Awwwards)
 
@@ -58,14 +85,4 @@ Take: the price should be readable at the point where the person commits.
 
 Zatgate does differently: there is no account, contact form, countdown, coupon or marketing checkbox. The buyer gives one BSC address, and the right column shows who can read what in place of a price breakdown.
 
-## Suggested refinements, at most three
-
-1. Line up the "Private" bars with the text rows of the public half, with the same height and baseline. In the screenshot the Memo label is set in a different, monospaced face from the other two; make all three match.
-2. Give the public half a reading order: the pass name larger, the owner address and memo hash unchanged and quiet.
-3. Show the selected amount next to the action, for example "Preview the order, 0.001 TAZ". Optional and separate: when the order is previewed, let the lower half shift a few pixels along the perforation once, with no movement under reduced motion.
-
-Note on sources: Behance asked for a CAPTCHA, so no Behance project is cited.
-
-## Hero background
-
-The moving rows of ciphertext with a sweeping viewing key come from how Zcash shielded notes work, not from a reference site. Added after the collection above.
+Note: Behance asked for a CAPTCHA, so no Behance project is cited.

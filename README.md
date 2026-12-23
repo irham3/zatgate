@@ -10,7 +10,9 @@ Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs 
 
 [Live page](https://zatgate.vercel.app) (preview mode) · Demo video: not recorded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
-![The checkout page in preview mode: the Zcash side shows From, Amount and Memo as private, the BNB Chain side shows the pass, its owner and the memo hash](docs/hero.png)
+![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
+
+There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC.
 
 ## The problem
 
@@ -18,9 +20,11 @@ Buying something on BNB Chain ties the purchase to your wallet, and through it t
 
 ## Try it
 
-Open https://zatgate.vercel.app, press "New" next to the address field, then "Preview the order". Switch the ticket between You, The merchant and Anyone on BSC to see who can read each line.
+Open https://zatgate.vercel.app and press "Watch a payment" to follow one order from Zcash to BNB Chain. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Switch between You, Merchant and Outsiders to see who can read each line.
 
-The page is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
+![The checkout after an order is written, with the private Zcash lines beside the public BNB Chain lines](docs/checkout.png)
+
+The checkout is in preview mode. The pass contract is not deployed on BSC testnet yet, so nothing can be paid there.
 
 ## Hackathon requirements
 
@@ -183,7 +187,7 @@ None of our own yet. They will be listed here after the testnet run. The [submis
 |---|---|
 | `contracts/` | `ZecPayable`, `ShieldedPass`, tests, deploy script |
 | `watcher/` | reads payments with the viewing key, settles on BSC |
-| `web/` | static checkout page |
+| `web/` | static site: landing page, checkout, 404 |
 | `shared/` | memo format, ABI, chain |
 
 Licensed under [MIT](LICENSE).
