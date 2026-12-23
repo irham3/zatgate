@@ -1,26 +1,36 @@
-import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
-import '@fontsource/atkinson-hyperlegible-next/latin-600.css';
-import '@fontsource/atkinson-hyperlegible-mono/latin-400.css';
+import './fonts.ts';
 import './style.css';
 import { formatUnits, getAddress, isAddress, toHex } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
+import { LOCK, narrow, openCanal, still } from './canal.ts';
 import type { passReader } from './chain.ts';
 import { ITEMS, loadConfig, type Config, type Item } from './config.ts';
-import { reveal, stamp, startSmoothScroll, traceSteps } from './motion.ts';
+import { el, wireCopyButtons, wireHeader } from './dom.ts';
+import { gsap, reveal } from './motion.ts';
+import type { Canal } from './scene.ts';
 import { setTicket, startTicket } from './ticket.ts';
 import { paymentUri, payWithNoir, type PaymentRequest } from './zcash.ts';
-
-function el<T extends HTMLElement = HTMLElement>(id: string): T {
-  const found = document.getElementById(id);
-  if (!found) throw new Error(`Missing #${id}`);
-  return found as T;
-}
 
 const form = el<HTMLFormElement>('order');
 const recipientInput = el<HTMLInputElement>('recipient');
 const submit = el<HTMLButtonElement>('submit');
 const noirButton = el<HTMLButtonElement>('noir');
 const retry = el<HTMLButtonElement>('retry');
+
+let boat: Canal | null = null;
+
+/** The chosen pass and address are painted on the boat, one crate of ZEC per 0.001. */
+function paintBoat(): void {
+  const selected = form.querySelector<HTMLInputElement>('input[name=item]:checked');
+  if (!boat || !selected) return;
+  boat.paint({ name: selected.dataset.name ?? '', small: recipientInput.value.trim() || 'your address here' });
+  boat.state.crates = Math.max(1, Math.round(Number(selected.dataset.zat) / 100_000));
+}
+
+/** `cover` hides the cargo once the payment is encrypted; `minted` hands the pass over. */
+function moveCargo(cover: number, minted: number): void {
+  if (boat) gsap.to(boat.state, { cover, minted, duration: still ? 0 : 1.2, ease: 'power2.inOut', overwrite: true });
+}
 
 function notice(message: string, title = ''): void {
   el('notice-title').textContent = title;
@@ -48,14 +58,17 @@ function renderItems(prices: { item: Item; zat: bigint }[]): void {
       const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'item', value: String(item.id), checked: index === 0 });
       radio.dataset.name = item.name;
       radio.dataset.zat = String(zat);
+      const name = Object.assign(document.createElement('b'), { textContent: item.name });
       const price = Object.assign(document.createElement('span'), { textContent: `${formatUnits(zat, 8)} TAZ` });
-      label.append(radio, item.name, price);
+      label.append(radio, name, price);
       return label;
     }),
   );
   submit.disabled = false;
+  paintBoat();
 }
 
+let written = false;
 let request: PaymentRequest | null = null;
 let poll: number | undefined;
 
@@ -69,7 +82,7 @@ function watchMint(reader: ReturnType<typeof passReader>, memo: string): void {
       if (request?.memo !== memo) return;
       if (token > 0n) {
         status('minted', `ZPASS #${token} minted`);
-        stamp(el('stamp'));
+        moveCargo(0, 1);
         return;
       }
     } catch {
@@ -89,14 +102,12 @@ function addressError(shown: boolean): void {
 /** An edited form must not leave the old amount and memo payable. */
 function discardOrder(): void {
   addressError(false);
-  if (!el('step-ref').dataset.written) return;
-  delete el('step-ref').dataset.written;
+  if (!written) return;
+  written = false;
   request = null;
   window.clearTimeout(poll);
   el('pay').hidden = true;
-  el('stamp').hidden = true;
-  el('code').innerHTML = '';
-  el('example-note').textContent = 'The order changed. These values belong to the previous one.';
+  moveCargo(0, 0);
   status('idle', 'The order changed. Create it again.');
 }
 
@@ -121,22 +132,15 @@ function writeOrder(): { memo: string; amount: string } | null {
   const memo = buildMemo({ itemId: Number(selected.value), recipient, nonce: randomHex(8).slice(2) });
   const ref = orderRef(memo);
   setTicket({ amount: `${amount} TAZ`, memo, pass: selected.dataset.name ?? '', owner: recipient, ref });
-  el('step-memo').textContent = memo;
-  el('step-ref').textContent = ref;
-  void import('./pool.ts').then(({ barcode }) => (el('code').innerHTML = barcode(ref)));
-  el('step-ref').dataset.written = 'true';
-  el('step-amount').textContent = `${amount} TAZ`;
-  el('step-owner').textContent = recipient;
-  el('example-note').textContent = 'These are the values of the order you just wrote.';
+  written = true;
+  moveCargo(1, 0);
   return { memo, amount };
 }
 
 function showPayment(config: Config | null, order: { memo: string; amount: string }): void {
-  el('stamp').hidden = true;
   if (!config) {
     status('preview', 'Preview only. Nothing was sent or minted.');
-    // On a phone the ticket sits below the form, so bring the result into view.
-    el('token').scrollIntoView({ block: 'nearest' });
+    el('token').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     return;
   }
   request = { to: config.merchant, ...order };
@@ -182,11 +186,19 @@ async function loadPrices(config: Config): Promise<void> {
 }
 
 function start(): void {
-  startSmoothScroll();
+  wireHeader();
   startTicket(el('viewer'), el('viewer-note'));
-  traceSteps(el('steps'), el('rail'));
-  // The background is decoration on top of a working page, so it loads after it.
-  void import('./pool.ts').then(({ startPool }) => startPool(el<HTMLCanvasElement>('pool'), () => el('step-memo').textContent ?? ''));
+  wireCopyButtons(el('copy-status'));
+  const canvas = el<HTMLCanvasElement>('mooring');
+  const measure = () => {
+    const { width, height } = canvas.getBoundingClientRect();
+    return { width, height, ground: height - 6, reach: narrow.matches ? 9.4 : Math.max(11, 6 * (width / height)), close: true, yaw: -0.1, pitch: 0.13, offsetX: narrow.matches ? 0 : -width * 0.17 };
+  };
+  void openCanal(canvas, { ...LOCK, boatLength: 8.4, moored: true, style: { portholes: 0, trees: 0.42 } }, measure).then((canal) => {
+    boat = canal;
+    paintBoat();
+    if (written) moveCargo(1, 0);
+  });
 
   const config = loadConfig();
   form.addEventListener('submit', (event) => {
@@ -194,34 +206,20 @@ function start(): void {
     const order = writeOrder();
     if (order) showPayment(config, order);
   });
+  // An example address has no key, so a pass sent there would be lost. Preview mode only.
+  el('sample').hidden = config !== null;
   el('sample').addEventListener('click', () => {
     recipientInput.value = getAddress(randomHex(20));
     discardOrder();
+    paintBoat();
   });
   const action = config ? 'Create payment' : 'Preview the order';
   form.addEventListener('input', () => {
     discardOrder();
     priceAction(action);
+    paintBoat();
   });
   noirButton.addEventListener('click', () => void onNoir());
-  document.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-copy]');
-    if (!button) return;
-    const label = button.querySelector('span[aria-hidden]');
-    if (!label) return;
-    void navigator.clipboard.writeText(el(button.dataset.copy ?? '').textContent ?? '').then(
-      () => {
-        label.textContent = 'Copied';
-        el('copy-status').textContent = 'Copied';
-        window.setTimeout(() => {
-          label.textContent = 'Copy';
-          el('copy-status').textContent = '';
-        }, 1500);
-      },
-      () => (el('copy-status').textContent = 'Copy failed. Select the text instead.'),
-    );
-  });
-
   if (config) {
     retry.addEventListener('click', () => void loadPrices(config));
     void loadPrices(config).then(() => priceAction(action));
