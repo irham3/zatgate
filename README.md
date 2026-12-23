@@ -179,7 +179,16 @@ npm run watch
 
 ## Addresses and transaction hashes
 
-None of our own yet. They will be listed here after the testnet run. The [submission sheet](docs/submission.md) shows what can be checked today.
+The watcher's library decrypts these four real shielded payments. `npm run prove:testnet-read` repeats it, and only reads.
+
+| Block | Zcash testnet transaction | Decrypted amount |
+|---|---|---|
+| 4,748,101 | [700a3016…4b50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) | 0.001 TAZ |
+| 4,748,116 | [bf0ada9d…f75701](https://testnet.zecblock.com/tx/bf0ada9d6e0b3cac984274c5658afc6315e10f75ae7fe671323c937e9cf75701) | 0.05 TAZ |
+| 4,748,153 | [9b466dc2…3fab75](https://testnet.zecblock.com/tx/9b466dc2bba75fcbe94a37851665566d9d35edb34bc745ef4f184ac3e63fab75) | 0.01 TAZ |
+| 4,748,167 | [3767a3af…6874e9](https://testnet.zecblock.com/tx/3767a3afbc82293dd3850841ce039ea57de5dd609780e7a620599d71616874e9) | 0.2595 TAZ |
+
+Other people sent them to a public test wallet, so they carry no order. No payment of ours has crossed from Zcash testnet to BSC testnet yet, and no contract of ours is deployed. The [submission sheet](docs/submission.md) keeps the full list.
 
 ## Layout
 
