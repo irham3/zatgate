@@ -15,15 +15,22 @@ export const LOCK: CanalOptions = {
 
 const fontsReady = (): Promise<unknown> => Promise.all(['40px Bevan', '700 16px "Atkinson Hyperlegible Next"', '16px "Atkinson Hyperlegible Mono"'].map((font) => document.fonts.load(font)));
 
+async function logo(file: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = `/brand/partners/${file}`;
+  await image.decode();
+  return image;
+}
+
 /**
- * Draws a canal once its fonts and code are in, and only while it is on screen.
- * Resolves to null without WebGL; the page then keeps its painted still.
+ * Draws a canal once its fonts, logos and code are in, and only while it is on screen.
+ * Resolves to null when WebGL or a logo is missing; the page then keeps its painted still.
  */
 export async function openCanal(canvas: HTMLCanvasElement, options: CanalOptions, measure: () => View, onDraw?: (canal: Canal) => void): Promise<Canal | null> {
-  const [{ createCanal }] = await Promise.all([import('./scene.ts'), fontsReady()]);
   let canal: Canal;
   try {
-    canal = createCanal(canvas, options);
+    const [{ createCanal }, zcash, bnb] = await Promise.all([import('./scene.ts'), logo('zcash-logo.svg'), logo('bnb-chain-symbol.svg'), fontsReady()]);
+    canal = createCanal(canvas, { zcash, bnb }, options);
   } catch {
     return null;
   }

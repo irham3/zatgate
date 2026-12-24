@@ -2,6 +2,12 @@
 
 BNB Chain Privacy Hackathon, track Shielded Labs × NoirWallet: Bringing ZEC to BNB Chain. Requirements are taken from the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), read on 23 December 2026. "Met" means a reader can check it today.
 
+<p>
+  <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="../web/public/brand/partners/bnb-chain-symbol.svg"><img alt="" src="../web/public/brand/partners/bnb-chain-symbol-black.svg" height="22"></picture> Built on BNB Chain</a> &nbsp;·&nbsp;
+  <a href="https://z.cash/"><img alt="" src="../web/public/brand/partners/zcash-logo.svg" height="22"> Takes payment in Zcash</a> &nbsp;·&nbsp;
+  <a href="https://docs.zknoir.com/"><img alt="" src="../web/public/brand/partners/noir-wallet-icon.png" height="22"> Uses the Noir Wallet adapter</a>
+</p>
+
 Zatgate has no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC.
 
 ## Requirements

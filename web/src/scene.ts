@@ -3,6 +3,8 @@ import type { Viewer } from './viewers.ts';
 
 /** One stretch of water. `hi` and `lo` are its levels before and after draining, `clear` how see-through it is at each. */
 export interface Pound { x0: number; x1: number; hi: number; lo: number; bed: number; clear: readonly [number, number] }
+/** The chains' own logos, painted on what each chain holds in the scene. */
+export interface Logos { zcash: HTMLImageElement; bnb: HTMLImageElement }
 export interface CanalOptions {
   pounds: readonly Pound[];
   boatLength?: number;
@@ -143,7 +145,7 @@ const waterUniforms = () => ({
 });
 
 /** A canal in section. Between two pounds stands one gate; `state.travel` puts the boat at that pound, fractions are mid-move. */
-export function createCanal(canvas: HTMLCanvasElement, { pounds, boatLength = 6.2, moored = false, style = {} }: CanalOptions) {
+export function createCanal(canvas: HTMLCanvasElement, logos: Logos, { pounds, boatLength = 6.2, moored = false, style = {} }: CanalOptions) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
@@ -416,11 +418,11 @@ export function createCanal(canvas: HTMLCanvasElement, { pounds, boatLength = 6.
   const zec = new THREE.Group();
   add(new THREE.BoxGeometry(0.74, 0.6, 0.8), flat('#f2b63c'), 0, 0.3, 0, zec);
   for (const y of [0.08, 0.52]) add(new THREE.BoxGeometry(0.8, 0.1, 0.86), flat('#b97a1f'), 0, y, 0, zec);
-  const mark = canvasTexture(128, 128, (g) => {
-    g.fillStyle = '#f2b63c'; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = COLOR.ink; g.font = '50px Bevan, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZEC', 64, 68, 116);
+  const mark = canvasTexture(280, 168, (g, w, h) => {
+    g.fillStyle = COLOR.ink; g.fillRect(0, 0, w, h);
+    g.drawImage(logos.zcash, (w - 136) / 2, (h - 136) / 2, 136, 136);
   });
-  add(new THREE.PlaneGeometry(0.7, 0.42), new THREE.MeshLambertMaterial({ map: mark }), 0, 0.3, 0.405, zec, false);
+  add(new THREE.PlaneGeometry(0.7, 0.42), new THREE.MeshBasicMaterial({ map: mark }), 0, 0.3, 0.405, zec, false);
   const spare = [1, 2].map((i) => {
     const crate = new THREE.Group();
     for (const part of zec.children.slice()) crate.add(part.clone());
@@ -437,10 +439,10 @@ export function createCanal(canvas: HTMLCanvasElement, { pounds, boatLength = 6.
   add(new THREE.BoxGeometry(1.24, 0.8, 0.12), flat(COLOR.ink), 0, 0.4, 0, pass);
   const passFace = canvasTexture(310, 200, (g) => {
     g.fillStyle = COLOR.cream; g.fillRect(0, 0, 310, 200);
-    g.fillStyle = COLOR.red; g.fillRect(0, 0, 310, 52);
+    g.fillStyle = COLOR.ink; g.fillRect(0, 0, 310, 112);
+    g.drawImage(logos.bnb, 109, 10, 92, 92);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = COLOR.ink; g.font = '84px Bevan, serif'; g.fillText('PASS', 155, 130, 284);
-    g.fillStyle = COLOR.cream; g.font = '700 32px "Atkinson Hyperlegible Next", sans-serif'; g.fillText('BNB CHAIN', 155, 28);
+    g.fillStyle = COLOR.ink; g.font = '76px Bevan, serif'; g.fillText('PASS', 155, 160, 284);
   });
   add(new THREE.PlaneGeometry(1.16, 0.74), new THREE.MeshBasicMaterial({ map: passFace }), 0, 0.4, 0.066, pass, false);
   boat.add(pass);
@@ -461,6 +463,11 @@ export function createCanal(canvas: HTMLCanvasElement, { pounds, boatLength = 6.
   booth.position.set(boothX, bankAt(boothX), BACK - 1.25);
   add(new THREE.BoxGeometry(2.1, 0.8, 0.8), flat(COLOR.ink), 0, 0.4, 0, booth);
   add(new THREE.BoxGeometry(2.3, 0.1, 1), flat(COLOR.cream), 0, 0.85, 0, booth);
+  const boothSign = canvasTexture(192, 192, (g, w, h) => {
+    g.fillStyle = COLOR.ink; g.fillRect(0, 0, w, h);
+    g.drawImage(logos.bnb, 16, 16, w - 32, h - 32);
+  });
+  add(new THREE.PlaneGeometry(0.78, 0.78), new THREE.MeshBasicMaterial({ map: boothSign }), 0, 0.4, 0.405, booth, false);
   for (const x of [-1, 1]) add(new THREE.BoxGeometry(0.1, 1.5, 0.1), flat(COLOR.cream), x, 1.6, -0.3, booth);
   for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.4, 0.09, 1.3), flat(i % 2 ? COLOR.cream : '#ffd04d'), -1 + i * 0.4, 2.36, 0, booth).rotation.x = 0.3;
   scene.add(booth);
