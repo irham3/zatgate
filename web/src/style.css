@@ -56,6 +56,12 @@ svg.i { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-
 .river { margin-top: 14px; font: 400 clamp(1.5rem, 2.7vw, 2.4rem)/1 Bevan, serif; color: #fff; }
 .river i { margin-left: .5em; font: 600 clamp(.95rem, 1.3vw, 1.1rem) "Atkinson Hyperlegible Next", sans-serif; }
 .river.clear { color: var(--ink); background: #bfe9e0; padding: 7px 14px 8px; }
+.brand { width: 1.15em; height: 1.15em; flex: none; }
+.plaque { display: inline-block; flex: none; background: var(--ink); padding: .22em; }
+.river > :is(.brand, .plaque) { display: inline-block; vertical-align: -.22em; margin-right: .32em; }
+.river > .plaque { vertical-align: -.36em; margin-block: -.15em; }
+:is(.steps, .side) h3:has(.brand) { display: flex; align-items: flex-start; gap: .45em; }
+:is(.steps, .side) h3 > .plaque { margin-block: -.2em; }
 .earth { position: absolute; inset: auto 0 0; padding: 14px clamp(16px, 3.4vw, 48px) 18px; color: var(--cream); background: var(--earth); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6px clamp(24px, 6vw, 96px); align-items: center; }
 .works { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; align-items: center; }
 .works p { grid-column: 1 / -1; font: 400 clamp(1.15rem, 1.8vw, 1.55rem)/1.2 Bevan, serif; min-height: 2.4em; align-content: end; }
@@ -152,6 +158,9 @@ input[type=range]:focus-visible { outline: 3px solid #fff; outline-offset: 0; bo
 .end a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
 .end a:hover { color: var(--gold); }
 .end span { margin-left: auto; font-weight: 400; }
+.owners { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; margin-top: 22px; }
+.owners a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.owners .brand { width: 26px; height: 26px; }
 
 /* ---- checkout */
 .office { --water: max(260px, 56svh); background: var(--earth); color: var(--cream); min-height: 100svh; }
@@ -222,7 +231,7 @@ input[type=range]:focus-visible { outline: 3px solid #fff; outline-offset: 0; bo
   .tag { font-size: .82rem; margin-top: -33px; padding: 3px 8px 11px; }
   .tag[data-at=merchant] { display: none; }
   .tag[data-at=public] { translate: 22px 0; }
-  .river { font-size: 1.2rem; margin-top: 6px; } .river i { font-size: .8rem; } .river.clear { padding: 3px 8px 4px; }
+  .river { font-size: 1.2rem; margin-top: 6px; } .river i { font-size: .8rem; } .river.clear { margin-top: 0; padding: 2px 8px 3px; } .river > .plaque { padding: .08em; }
 }
 @media (max-width: 1000px) and (min-width: 721px) {
   .loading { grid-template-columns: auto minmax(0, 1fr); }

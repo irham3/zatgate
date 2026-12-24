@@ -39,8 +39,8 @@
           <p>Send ZEC from a Zcash wallet. The shop's contract gives the pass to any address you pick. BNB Chain never sees who paid</p>
         </div>
         <div class="names" id="names" aria-hidden="true" hidden>
-          <b class="river" data-at="zcash">Zcash<i>private</i></b>
-          <b class="river clear" data-at="bnb">BNB Chain<i>public</i></b>
+          <b class="river" data-at="zcash"><img class="brand" src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65" />Zcash<i>private</i></b>
+          <b class="river clear" data-at="bnb"><span class="plaque"><img class="brand" src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96" /></span>BNB Chain<i>public</i></b>
           <b class="tag" data-at="payment">You pay 0.001 ZEC</b>
           <b class="tag" data-at="pass" hidden>You get the day pass</b>
           <b class="tag" data-at="merchant">Merchant</b>
@@ -75,9 +75,9 @@
           <h2 id="how-title" class="board">What happens to your payment</h2>
           <ol class="steps" id="steps">
             <li><h3>The page writes a memo</h3><p>It names the pass, your BSC address and a random number</p><code id="step-memo">zg1:1:0xYourBscAddress:0123456789abcdef</code></li>
-            <li><h3>Your wallet pays, shielded</h3><p>Zcash records the payment and shows none of it</p><code>sender, amount, memo: encrypted</code></li>
+            <li><h3><img class="brand" src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65" />Your wallet pays, shielded</h3><p>Zcash records the payment and shows none of it</p><code>sender, amount, memo: encrypted</code></li>
             <li><h3>The merchant opens it with a viewing key</h3><p>The key reads the amount and memo and can't spend. The ZEC stays with the merchant on Zcash</p><code>0.001 ZEC paid, 0.001 ZEC asked</code></li>
-            <li><h3>The contract mints the pass</h3><p>The merchant pays the gas. BNB Chain keeps the pass owner and a hash of the memo</p><code id="step-ref">keccak256(memo)</code></li>
+            <li><h3><span class="plaque"><img class="brand" src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96" /></span>The contract mints the pass</h3><p>The merchant pays the gas. BNB Chain keeps the pass owner and a hash of the memo</p><code id="step-ref">keccak256(memo)</code></li>
           </ol>
         </div>
       </section>
@@ -161,6 +161,7 @@ contract MyShop is ZecPayable {
         <div><dt><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,75.64V40a20,20,0,0,0-20-20H72A20,20,0,0,0,52,40V76a20.1,20.1,0,0,0,8,16l48,36L60,164a20.1,20.1,0,0,0-8,16v36a20,20,0,0,0,20,20H184a20,20,0,0,0,20-20V180.36a20.13,20.13,0,0,0-7.94-16L147.9,128l48.16-36.4A20.13,20.13,0,0,0,204,75.64ZM180,44V72H76V44Zm-52,69L105.33,96h45.1Zm52,99H76V182l40-30v16a12,12,0,0,0,24,0V152.11l40,30.24Z"/></svg> Not yet</dt><dd>One live payment from Zcash testnet to BSC testnet. There is no transaction hash of ours to show</dd></div>
       </dl>
       <p class="end"><a href="/checkout.html">Try the checkout <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></a><a href="https://github.com/irham3/zatgate/blob/main/docs/submission.md">Evidence <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a><a href="https://github.com/irham3/zatgate">GitHub <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a><span>Built for the BNB Chain Privacy Hackathon</span></p>
+      <p class="owners"><a href="https://www.bnbchain.org/"><img class="brand" src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96" />Built on BNB Chain</a><a href="https://z.cash/"><img class="brand" src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65" />Takes payment in Zcash</a><a href="https://docs.zknoir.com/"><img class="brand" src="/brand/partners/noir-wallet-icon.png" alt="" width="128" height="128" />Uses the Noir Wallet adapter</a><span>The logos belong to their owners, who do not endorse Zatgate</span></p>
     </footer>
   </body>
 </html>

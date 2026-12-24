@@ -8,6 +8,12 @@
 
 Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
 
+<p>
+  <a href="https://www.bnbchain.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-symbol.svg"><img alt="" src="web/public/brand/partners/bnb-chain-symbol-black.svg" height="22"></picture> Built on BNB Chain</a> &nbsp;·&nbsp;
+  <a href="https://z.cash/"><img alt="" src="web/public/brand/partners/zcash-logo.svg" height="22"> Takes payment in Zcash</a> &nbsp;·&nbsp;
+  <a href="https://docs.zknoir.com/"><img alt="" src="web/public/brand/partners/noir-wallet-icon.png" height="22"> Uses the Noir Wallet adapter</a>
+</p>
+
 [Live page](https://zatgate.vercel.app) (preview mode) · Demo video: recorded, not uploaded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
 ![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
@@ -200,3 +206,5 @@ Other people sent them to a public test wallet, so they carry no order. No payme
 | `shared/` | memo format, ABI, chain |
 
 Licensed under [MIT](LICENSE).
+
+The BNB Chain, Zcash and Noir Wallet logos belong to their owners, who do not endorse Zatgate. [Sources](web/public/brand/partners/SOURCES.md)
