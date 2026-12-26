@@ -1,6 +1,6 @@
 # Threat model
 
-What Zatgate protects, who it trusts, and what it does not defend against. It describes the code in this repository, which has not run on a public chain yet and has not been audited.
+What Zatgate protects, who it trusts, and what it does not defend against. It describes the code in this repository, which has run once on public testnets and has not been audited.
 
 ## What is protected
 

@@ -152,7 +152,7 @@ input[type=range]:focus-visible { outline: 3px solid #fff; outline-offset: 0; bo
 
 /* ---- pool */
 .pool { background: #0f6f74; color: #fff; padding: clamp(40px, 8vh, 90px) clamp(16px, 3.4vw, 48px) 40px; }
-.pool dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 4vw, 64px); margin: 28px 0 46px; }
+.pool dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(20px, 4vw, 64px); margin: 28px 0 46px; }
 .pool dt { font-weight: 700; font-size: 1.15rem; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
 .end { display: flex; flex-wrap: wrap; gap: 12px 34px; align-items: center; font-weight: 600; }
 .end a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
