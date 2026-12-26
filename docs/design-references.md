@@ -11,7 +11,7 @@ Opened on 26 December 2026 at 1280x800, first screen only. Nothing was downloade
 | [Stripe Checkout](https://stripe.com/payments/checkout) | A checkout beside its results | The checkout and its outcome are shown side by side |
 | [Polar](https://polar.sh/) | Neutral developer billing page, few words | Short copy, one action per state |
 
-Type is Radio Canada Big, with Spline Sans Mono for code and data. Icons are Phosphor. The lock on the landing page is modelled in Blender and rendered with Cycles; the checkout still draws it with Three.js. GSAP ScrollTrigger drives the pinned walk, Motion handles what enters or swaps, and Lenis the page scroll.
+Type is Radio Canada Big, with Spline Sans Mono for code and data. Icons are Phosphor. The lock on the landing page is modelled in Blender and rendered with Cycles, and the checkout plays the same films. GSAP ScrollTrigger drives the pinned walk, Motion handles what enters or swaps, and Lenis the page scroll.
 
 The render uses scanned CC0 materials: [concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) and [concrete_wall_008](https://polyhaven.com/a/concrete_wall_008) from Poly Haven, and [Metal012](https://ambientcg.com/view?id=Metal012) from ambientCG.
 
@@ -22,7 +22,7 @@ The render uses scanned CC0 materials: [concrete_wall_006](https://polyhaven.com
 | Dark, opaque water | Zcash's shielded pool | You can't see into it |
 | Clear water | BNB Chain | Anyone can see the bed |
 | Boat | The order | Moving right is the order going through |
-| Teal container | The payment | The crane sets them on the quay on the Zcash side, and they stay there |
+| Teal container | The payment | The crane sets it on the quay on the Zcash side, and it stays there. The full event pass carries three |
 | Cabin on the quay | The merchant's watcher | Nothing moves it |
 | Second gate | The contract's check | It opens once the order is accepted |
 | Card on the deck | The pass | It is the only thing that leaves on the BNB Chain side |
