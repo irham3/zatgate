@@ -1,108 +1,84 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f7cf93" />
-    <title>Zatgate checkout: buy a pass with shielded ZEC</title>
-    <meta name="description" content="Pick a pass, give a BSC address and pay from a Zcash testnet wallet." />
-    <link rel="canonical" href="https://zatgate.pages.dev/checkout.html" />
-    <meta property="og:title" content="Zatgate: shielded ZEC in, BNB Chain pass out" />
-    <meta property="og:description" content="Pay from a Zcash wallet. The pass lands on any BSC testnet address you choose." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://zatgate.pages.dev/checkout.html" />
-    <meta property="og:image" content="https://zatgate.pages.dev/og.png" />
-    <meta property="og:image:alt" content="A canal lock: a boat carries a ZEC payment on Zcash, and a shop stall on BNB Chain hands out the pass" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script type="module" src="/src/checkout.ts"></script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <a class="brand" href="/"><img src="/logo.svg" alt="Zatgate" width="137" height="38" /></a>
-      <nav aria-label="Main">
-        <a href="/#how">How it works</a>
-        <a href="/#build">Build with it</a>
-        <a href="/#limits">Limits</a>
-        <a class="board-link" href="/checkout.html"><span><span class="wide">Try the </span>checkout</span> <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></a>
-      </nav>
-    </header>
-    <main id="main" class="office">
-      <div class="dock">
-        <canvas class="water" id="mooring" aria-hidden="true"></canvas>
-        <div class="board">
-          <h1>Buy a pass with shielded ZEC</h1>
-          <p>You pay on Zcash. The pass arrives on BNB Chain</p>
-        </div>
-      </div>
-      <div id="notice" class="notice" role="status" hidden>
-        <p><strong id="notice-title"></strong> <span id="notice-text"></span></p>
-        <button type="button" id="retry" class="plain" hidden>Try again</button>
-      </div>
-      <noscript><p class="notice">The checkout writes your order in the browser, so it needs JavaScript.</p></noscript>
-      <form class="loading" id="order" novalidate>
-        <fieldset class="cargo">
-          <legend>Pass <small>TAZ is testnet ZEC</small></legend>
-          <div id="items"></div>
-        </fieldset>
-        <div class="address">
-          <label for="recipient">BSC address that receives it</label>
-          <div><input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint" /><button type="button" id="sample" class="plain" hidden>Use an example</button></div>
-          <p id="recipient-hint">Everyone on BNB Chain can see this address. Use one you control that holds nothing else</p>
-          <p id="recipient-error" class="error" role="alert" hidden>Enter a BSC address: 0x and 40 characters, with a valid checksum</p>
-        </div>
-        <button type="submit" id="submit" class="paddle" disabled>Create payment</button>
-      </form>
-
-      <section id="pay" class="pay" hidden aria-labelledby="pay-title">
-        <h2 id="pay-title">Send the payment</h2>
-        <button type="button" id="noir" class="paddle"><img class="brand" src="/brand/partners/noir-wallet-icon.png" alt="" width="128" height="128" /><span>Pay with Noir Wallet</span></button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#e6e8e6">
+  <title>Zatgate checkout: buy a pass with private ZEC</title>
+  <meta name="description" content="Pick a pass, give a BSC address and pay from a Zcash testnet wallet. See which lines of the order stay private.">
+  <link rel="canonical" href="https://zatgate.pages.dev/checkout.html">
+  <meta property="og:title" content="Zatgate: take private ZEC in your BNB Chain contract">
+  <meta property="og:description" content="Buyers pay from a Zcash wallet. Your contract hands over the pass, and BNB Chain never sees who paid.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zatgate.pages.dev/checkout.html">
+  <meta property="og:image" content="https://zatgate.pages.dev/og.png">
+  <meta property="og:image:alt" content="A canal lock seen from above: a crane lifts teal crates of ZEC off a boat, and the pass on its deck goes on">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script type="module" src="/src/checkout.ts"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="20 36 216 184" aria-hidden="true"><path fill="#1b2021" d="M24 40H232V104A24 24 0 0 0 232 152V156H117L197 76H24Z"/><path fill="#0a5f62" d="M24 100H139L59 180H232V216H24V152A24 24 0 0 0 24 104Z"/></svg>Zatgate</a>
+  <nav aria-label="Main"><a href="/#follow">How it works</a><a href="/#readers">Who sees what</a><a href="/#build">Build with it</a><a href="/#proof">Proof</a><a href="/checkout.html" aria-current="page">Checkout</a></nav>
+  <a class="btn ghost" href="https://github.com/irham3/zatgate"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z"/></svg><span>Source</span></a>
+</header>
+<main id="main">
+<section class="hero counter" aria-labelledby="h1">
+  <canvas id="lock" aria-hidden="true"></canvas>
+  <div class="head"><h1 id="h1">Buy a pass with <br>private ZEC</h1>
+  <p>You pay on Zcash. The pass arrives on BNB Chain, at any address you pick</p></div>
+  <div class="bench till">
+    <form class="win checkout" id="order" novalidate>
+      <div class="bar"><b>Your order</b><span class="logo"><img src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65">Pays on Zcash</span></div>
+      <fieldset><legend class="sr">Pass</legend><div id="items"></div></fieldset>
+      <div class="field"><div class="field-top"><label for="recipient">BSC address for the pass</label><button type="button" id="sample" class="link" hidden>Use an example</button></div>
+        <input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" required aria-describedby="recipient-hint recipient-error"></div>
+      <p class="err" id="recipient-error" role="alert" hidden></p>
+      <p class="hint" id="recipient-hint">Everyone on BNB Chain can see this address. Use one you control that holds nothing else</p>
+      <button type="submit" id="submit" class="btn pay" disabled>Create payment</button>
+      <div class="notice" id="notice" role="status" hidden><p><b id="notice-title"></b> <span id="notice-text"></span></p><button type="button" id="retry" class="btn line" hidden>Try again</button></div>
+      <noscript><p class="notice">The checkout writes your order in the browser, so it needs JavaScript</p></noscript>
+    </form>
+    <div class="gap" id="gap"><p class="plate"><span id="say" aria-live="polite">The payment waits at the first gate</span></p></div>
+    <section class="win slip" aria-labelledby="slip-title">
+      <div class="bar"><h2 id="slip-title">Your pass</h2><span class="logo"><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96">Arrives on BNB Chain</span></div>
+      <div class="slip-state" role="status"><b id="token">No order yet</b><span id="token-detail">Pick a pass and an address to write one</span></div>
+      <div id="pay" class="pay-box" hidden>
+        <button type="button" id="noir" class="btn pay"><img src="/brand/partners/noir-wallet-icon.png" alt="" width="128" height="128">Pay with Noir Wallet</button>
         <p id="pay-status" role="status"></p>
         <details>
-          <summary>Pay from another Zcash testnet wallet</summary>
-          <p>Send the exact amount to this address with this memo, shielded</p>
-          <dl class="manual">
-            <dt>Address</dt><dd><code id="m-address"></code><button type="button" class="copy" data-copy="m-address"><span aria-hidden="true">Copy</span><span class="sr">Copy address</span></button></dd>
-            <dt>Amount</dt><dd><code id="m-amount"></code><button type="button" class="copy" data-copy="m-amount"><span aria-hidden="true">Copy</span><span class="sr">Copy amount</span></button></dd>
-            <dt>Memo</dt><dd><code id="m-memo"></code><button type="button" class="copy" data-copy="m-memo"><span aria-hidden="true">Copy</span><span class="sr">Copy memo</span></button></dd>
-          </dl>
-          <p id="copy-status" role="status"></p>
+          <summary>Pay from another wallet<svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg></summary>
+          <p>Send the exact amount to this address with this memo, shielded, on Zcash testnet</p>
+          <dl class="manual"><div><dt>Address</dt><dd><code id="m-address"></code><button type="button" data-copy="m-address"><span aria-hidden="true">Copy</span><span class="sr">Copy address</span></button></dd></div><div><dt>Amount</dt><dd><code id="m-amount"></code><button type="button" data-copy="m-amount"><span aria-hidden="true">Copy</span><span class="sr">Copy amount</span></button></dd></div><div><dt>Memo</dt><dd><code id="m-memo"></code><button type="button" data-copy="m-memo"><span aria-hidden="true">Copy</span><span class="sr">Copy memo</span></button></dd></div></dl>
           <p><a id="m-uri">Open in a wallet that reads zcash: links</a></p>
         </details>
-      </section>
+      </div>
+      <dl class="stored"><div><dt>Pass</dt><dd id="stored-pass">none</dd></div><div><dt>Pass holder</dt><dd id="stored-owner">none</dd></div><div><dt>Order hash</dt><dd id="stored-ref">none</dd></div><div><dt>Who paid</dt><dd class="never">not on BNB Chain</dd></div></dl>
+      <p id="copy-status" class="sr" role="status"></p>
+    </section>
+  </div>
+  <button class="pause" id="pause" type="button" aria-pressed="false" hidden><span class="p1"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"/></svg></span><span class="p2"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"/></svg></span><span id="pause-label">Pause motion</span></button>
+</section>
 
-      <section class="manifest" aria-labelledby="ticket-title">
-        <div class="readers">
-          <h2 id="ticket-title">Who can see your order</h2>
-          <fieldset id="viewer">
-            <legend class="sr">Who is looking</legend>
-            <label><input type="radio" name="viewer" value="buyer" checked /><span>You</span></label>
-            <label><input type="radio" name="viewer" value="merchant" /><span>Merchant</span></label>
-            <label><input type="radio" name="viewer" value="public" /><span>Outsiders</span></label>
-          </fieldset>
-          <p id="viewer-note" aria-live="polite"></p>
-          <p id="token" class="token" aria-live="polite" data-state="idle">Not minted</p>
-        </div>
-        <div class="side zcash">
-          <h3><img class="brand" src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65" />Private on Zcash</h3>
-          <dl>
-            <dt>From</dt><dd data-field="from"></dd>
-            <dt>Amount</dt><dd data-field="amount"></dd>
-            <dt>Memo</dt><dd data-field="memo" class="data"></dd>
-          </dl>
-        </div>
-        <div class="side bnb">
-          <h3><span class="plaque"><img class="brand" src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96" /></span>Public on BNB Chain</h3>
-          <dl>
-            <dt>Pass</dt><dd data-field="pass"></dd>
-            <dt>Owner</dt><dd data-field="owner" class="data"></dd>
-            <dt>Memo hash</dt><dd data-field="ref" class="data"></dd>
-          </dl>
-        </div>
-      </section>
-    </main>
-  </body>
+<section class="readers" id="readers" aria-labelledby="readers-h">
+  <h2 id="readers-h">What <span class="pick"><select id="reader" aria-label="Reader"><option value="buyer">you, the buyer,</option><option value="merchant">the merchant</option><option value="public">anyone on BNB Chain</option></select><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span> can read</h2>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="sheet">
+    <div class="half zside"><h3><img src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65">On Zcash</h3><dl>
+      <div data-field="from"><dt>Who paid</dt><dd><span>Your shielded address</span></dd></div>
+      <div data-field="amount"><dt>Amount</dt><dd><span class="money">Set by the pass you pick</span></dd></div>
+      <div data-field="memo"><dt>Memo</dt><dd><span>Written with your order</span></dd></div></dl></div>
+    <div class="half bside"><h3><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96">On BNB Chain</h3><dl>
+      <div data-field="pass"><dt>Pass</dt><dd><span>Shown once the order is written</span></dd></div>
+      <div data-field="owner"><dt>Pass holder</dt><dd><span>Shown once the order is written</span></dd></div>
+      <div data-field="ref"><dt>Hash of the memo</dt><dd><span>Shown once the order is written</span></dd></div></dl></div>
+  </div>
+</section>
+</main>
+<footer><div class="foot-row"><a href="https://www.bnbchain.org/"><span class="chip"><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96"></span>Built on BNB Chain</a><a href="https://z.cash/"><span class="chip"><img src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65"></span>Takes payment in Zcash</a><a href="https://docs.zknoir.com/"><span class="chip"><img src="/brand/partners/noir-wallet-icon.png" alt="" width="128" height="128"></span>Uses the Noir Wallet adapter</a><p>The logos belong to their owners, who do not endorse Zatgate. Built for the BNB Chain Privacy Hackathon</p></div></footer>
+</body>
 </html>

@@ -1,6 +1,33 @@
 # Design references
 
-## The canal lock (current design)
+## The concrete lock (current design)
+
+Opened on 26 December 2026 at 1280x800, first screen only. Nothing was downloaded into the project.
+
+| Reference | Seen | Taken |
+|---|---|---|
+| [Better Stack](https://betterstack.com/) | Large left headline, one lit object behind it, thin frames | One physical scene carries the first screen, and the rest stays quiet |
+| [T3 Code](https://t3.codes/) | Product windows layered over each other, almost no colour | Real product windows sit on top of the scene |
+| [Stripe Checkout](https://stripe.com/payments/checkout) | A checkout beside its results | The checkout and its outcome are shown side by side |
+| [Polar](https://polar.sh/) | Neutral developer billing page, few words | Short copy, one action per state |
+
+Type is Radio Canada Big, with Spline Sans Mono for code and data. Icons are Phosphor. Three.js draws the lock, GSAP ScrollTrigger drives the pinned walk, Motion handles what enters or swaps, and Lenis the page scroll.
+
+### What each object stands for
+
+| Object in the scene | Real thing | What its movement means |
+|---|---|---|
+| Dark, opaque water | Zcash's shielded pool | You can't see into it |
+| Clear water | BNB Chain | Anyone can see the bed |
+| Boat | The order | Moving right is the order going through |
+| Teal crates | The payment | The crane sets them on the quay on the Zcash side, and they stay there |
+| Cabin on the quay | The merchant's watcher | Nothing moves it |
+| Second gate | The contract's check | It opens once the order is accepted |
+| Card on the deck | The pass | It is the only thing that leaves on the BNB Chain side |
+
+Teal is used for the private payment: the crates, the pay button and the paid amount. It also colours the lower half of the logo.
+
+## The painted canal (23 December 2026)
 
 Opened on 23 December 2026, before the design was built. Nothing was downloaded into the project.
 
@@ -14,7 +41,7 @@ Opened on 23 December 2026, before the design was built. Nothing was downloaded 
 
 Opaque navy water is Zcash and clear turquoise water is BNB Chain. The ZEC crate leaves the boat on the Zcash side, because the coin never crosses. Pinterest refused the request and Behance showed a CAPTCHA, so neither was used.
 
-### What each object stands for
+### What each object stood for
 
 | Object in the scene | Real thing | What its movement means |
 |---|---|---|

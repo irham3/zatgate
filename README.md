@@ -16,7 +16,7 @@ Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs 
 
 [Live page](https://zatgate.pages.dev) (preview mode) · Demo video: recorded, not uploaded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
-![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
+![The landing page. A checkout form on the left, a canal lock in the middle where a crane has lifted the ZEC off a boat, and the contract on the right with the minted pass](docs/hero.png)
 
 There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC.
 
@@ -44,9 +44,9 @@ npm run prove:live-run
 
 ## Try it
 
-Open https://zatgate.pages.dev and press "Watch a payment" to follow one order from Zcash to BNB Chain. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Switch between You, Merchant and Outsiders to see who can read each line.
+Open https://zatgate.pages.dev and watch it replay our testnet payment, or change the pass and the address to simulate your own order. Scroll to follow the payment step by step. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Change the reader in "What … can read" to see which lines the buyer, the merchant and everyone else get.
 
-![The checkout after an order is written, with the private Zcash lines beside the public BNB Chain lines](docs/checkout.png)
+![The checkout after an order is written. The boat waits in the lock, and the card shows the pass, its holder and the order hash](docs/checkout.png)
 
 The contract is on BSC testnet, but the merchant's watcher is started only for test runs. The public checkout therefore stays in preview mode and takes no payment.
 
@@ -222,7 +222,7 @@ Other people sent them to a public test wallet, so they carry no order. The [sub
 
 | Path | What |
 |---|---|
-| `contracts/` | `ZecPayable`, `ShieldedPass`, tests, deploy script |
+| `contracts/` | `ZecPayable`, `ShieldedPass`, tests, deploy script, and in `src/examples/` the three contracts shown on the landing page |
 | `watcher/` | reads payments with the viewing key, settles on BSC |
 | `web/` | static site: landing page, checkout, 404 |
 | `shared/` | memo format, ABI, chain |
