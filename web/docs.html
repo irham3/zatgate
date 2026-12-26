@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#e6e8e6">
+  <title>Zatgate docs: take ZEC in your own contract</title>
+  <meta name="description" content="Install Zatgate, deploy a contract that takes shielded ZEC on testnet, and see what stays private and what does not.">
+  <link rel="canonical" href="https://zatgate.pages.dev/docs.html">
+  <meta property="og:title" content="Zatgate: take private ZEC in your BNB Chain contract">
+  <meta property="og:description" content="Buyers pay from a Zcash wallet. Your contract hands over the pass, and BNB Chain never sees who paid.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zatgate.pages.dev/docs.html">
+  <meta property="og:image" content="https://zatgate.pages.dev/og.png">
+  <meta property="og:image:alt" content="A canal lock seen from above: a crane has set a teal crate of ZEC on the quay, and the boat goes on with only the pass">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script type="module" src="/src/docs.ts"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="20 36 216 184" aria-hidden="true"><path fill="#1b2021" d="M24 40H232V104A24 24 0 0 0 232 152V156H117L197 76H24Z"/><path fill="#0a5f62" d="M24 100H139L59 180H232V216H24V152A24 24 0 0 0 24 104Z"/></svg>Zatgate</a>
+  <nav aria-label="Main"><a href="/#follow">Follow a payment</a><a href="/#readers">Who can read it</a><a href="/checkout.html">Buy a test pass</a><a href="/docs.html" aria-current="page">Add it to a contract</a></nav>
+  <a class="btn ghost" href="https://github.com/irham3/zatgate"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z"/></svg><span>Source</span></a>
+</header>
+<main id="main" class="docs">
+<aside><nav aria-label="On this page"><a href="#quickstart">Quickstart</a><a href="#page">Your own checkout</a><a href="#check">Check our payment</a><a href="#how">How it works</a><a href="#private">What stays private</a><a href="#limits">Limits</a><a href="#hosted">The public checkout</a></nav></aside>
+<article>
+<h1>Take ZEC in your own contract</h1>
+<p class="lead">You need Node 22.18 or newer, <a href="https://getfoundry.sh">Foundry</a> and a Zcash testnet wallet. Everything here runs on testnet. The code has not been audited, so do not use it with real funds.</p>
+
+<section id="quickstart"><h2>Quickstart</h2>
+<ol class="walk">
+<li><h3>Install</h3><p>Start a project, or run the last three commands in your own.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c1"><span aria-hidden="true">Copy</span><span class="sr">Copy the install commands</span></button></div><pre tabindex="0" aria-label="the install commands"><code id="c1">forge init my-shop
+cd my-shop
+npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+echo 'zatgate/=node_modules/zatgate/contracts/' >> remappings.txt
+echo '.env' >> .gitignore</code></pre></div>
+<p>The file's checksum is in <a href="https://github.com/irham3/zatgate/releases/latest">SHA256SUMS</a> next to the release.</p></li>
+<li><h3>Write the contract</h3><p>Fill in one hook. This one adds 30 days of membership for each payment.</p><div class="snippet"><div class="bar"><b>src/MyShop.sol</b><button type="button" data-copy="c2"><span aria-hidden="true">Copy</span><span class="sr">Copy the contract</span></button></div><pre tabindex="0" aria-label="the contract"><code id="c2">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
+
+import {ZecPayable} from "zatgate/ZecPayable.sol";
+
+contract MyShop is ZecPayable {
+    mapping(address member => uint256) public paidUntil;
+
+    constructor(address watcher) ZecPayable(watcher) {}
+
+    function _onZecPaid(address recipient, uint32, bytes32) internal override {
+        paidUntil[recipient] = block.timestamp + 30 days;
+    }
+}</code></pre></div></li>
+<li><h3>Make the watcher's key</h3><p>This writes a <code>.env</code> file with a new key and prints only its address. The key can settle payments and pay gas. It cannot touch your ZEC.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c3"><span aria-hidden="true">Copy</span><span class="sr">Copy the init command</span></button></div><pre tabindex="0" aria-label="the init command"><code id="c3">npx zatgate init</code></pre></div></li>
+<li><h3>Deploy and set a price</h3><p>Deploy with a separate key. It becomes the merchant, who sets prices and can replace the watcher. Prices are in zatoshi: 100000 is 0.001 ZEC.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c4"><span aria-hidden="true">Copy</span><span class="sr">Copy the deploy commands</span></button></div><pre tabindex="0" aria-label="the deploy commands"><code id="c4">cast wallet import merchant --interactive
+forge create src/MyShop.sol:MyShop --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 \
+  --account merchant --legacy --gas-price 0.1gwei --broadcast --constructor-args WATCHER_ADDRESS
+cast send CONTRACT_ADDRESS "setPrice(uint32,uint64)" 1 100000 \
+  --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 \
+  --account merchant --legacy --gas-price 0.1gwei</code></pre></div></li>
+<li><h3>Start the watcher</h3><p>Send the watcher's address a little tBNB. Put your contract in <code>PASS_ADDRESS</code> and your wallet's testnet viewing key in <code>ZEC_UFVK</code>, both in <code>.env</code>. A viewing key reads payments and cannot spend.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c5"><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div><pre tabindex="0" aria-label="the watch command"><code id="c5">npx zatgate watch</code></pre></div>
+<p>When a payment is in, it prints <code>settled zcash … -> bsc …</code>.</p></li>
+</ol></section>
+
+<section id="page"><h2>Your own checkout</h2><p>Your page writes the order into the payment's memo. Any Zcash wallet that supports memos can pay it.</p><div class="snippet"><div class="bar"><b>checkout.ts</b><button type="button" data-copy="c6"><span aria-hidden="true">Copy</span><span class="sr">Copy the checkout code</span></button></div><pre tabindex="0" aria-label="the checkout code"><code id="c6">import { buildMemo, orderRef, paymentUri } from 'zatgate';
+
+const random = crypto.getRandomValues(new Uint8Array(8));
+const nonce = Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+const memo = buildMemo({ itemId: 1, recipient: buyerAddress, nonce });
+const link = paymentUri({ to: yourZcashAddress, amount: '0.001', memo });
+const receipt = orderRef(memo); // the contract gets this hash, never the memo</code></pre></div>
+<p>To know when the payment is settled, look for a <code>ZecPaid</code> event with this <code>orderRef</code>.</p></section>
+
+<section id="check"><h2>Check our payment</h2><p>This decrypts four shielded testnet payments with a public test key, then reads our own settled order from the contract. It needs no key of yours.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c7"><span aria-hidden="true">Copy</span><span class="sr">Copy the check commands</span></button></div><pre tabindex="0" aria-label="the check commands"><code id="c7">npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+npx zatgate check</code></pre></div>
+<p>The transactions and what each one proves are in the <a href="https://github.com/irham3/zatgate/blob/main/docs/submission.md">evidence sheet</a>.</p></section>
+
+<section id="how"><h2>How it works</h2>
+<p>The buyer sends shielded ZEC to the merchant. The memo is <code>zg1:item:recipient:random number</code>, encrypted like the rest of the payment.</p>
+<p>The watcher decrypts incoming payments, compares the amount with the price on the contract and calls <code>settle</code>. The contract accepts that call only from the watcher's address, only for a listed item, and only once per payment. There is no swap and no bridge: the merchant keeps the ZEC.</p></section>
+
+<section id="private"><h2>What stays private</h2>
+<div class="scroll"><table><thead><tr><th>Line of the order</th><th>On Zcash</th><th>On BNB Chain</th></tr></thead><tbody>
+<tr><td>Who paid</td><td>Hidden, also from the merchant</td><td>Not recorded</td></tr>
+<tr><td>Amount</td><td>Only the buyer and the merchant</td><td>Not recorded, but the list price is public</td></tr>
+<tr><td>Memo</td><td>Only the buyer and the merchant</td><td>Its hash</td></tr>
+<tr><td>Who gets the pass</td><td>Hidden in the memo</td><td>Public</td></tr></tbody></table></div>
+<p>Someone who watches both chains can pair a payment with a pass by timing. A new address for each pass keeps it apart from your other activity.</p></section>
+
+<section id="limits"><h2>Limits</h2><ul>
+<li>The contract trusts the watcher. A dishonest merchant could be paid and not deliver, or deliver without being paid.</li>
+<li>A payment below the price unlocks nothing and is not refunded automatically.</li>
+<li>One confirmation is the default. That is low for anything of value.</li>
+<li>The Noir Wallet button was tried with a stand-in, not with the real extension.</li></ul></section>
+
+<section id="hosted"><h2>The public checkout</h2>
+<p>The <a href="/checkout.html">checkout on this site</a> uses the same watcher code on a Cloudflare Worker. It opens only while that watcher is online with its keys and gas, and says so when it is not.</p>
+<p>It does not scan the chain. Your browser sends it the transaction id and the memo, so Cloudflare can see your IP address next to that payment. The watcher you run yourself finds payments alone and needs no report.</p>
+<p>It mints at most 50 passes a day. Before minting, it compares two independent Zcash servers.</p></section>
+</article></main>
+<p id="copy-status" class="sr" role="status"></p>
+<footer><div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
+</body>
+</html>

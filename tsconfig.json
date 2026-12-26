@@ -3,6 +3,7 @@
     "target": "es2023",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": ["vite/client", "node"],
     "strict": true,
@@ -14,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["shared", "watcher", "web/src", "test", "scripts", "vite.config.ts"]
+  "include": ["shared", "cli", "watcher", "web/src", "test", "scripts", "vite.config.ts"]
 }

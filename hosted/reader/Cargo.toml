@@ -1,0 +1,27 @@
+[package]
+name = "zec-reader"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zcash_client_backend = { version = "=0.26.0", default-features = false, features = ["orchard"] }
+zcash_keys = { version = "=0.18.1", features = ["orchard", "sapling"] }
+zcash_primitives = { version = "=0.32.1", default-features = false }
+zcash_protocol = "=0.12.1"
+wasm-bindgen = "=0.2.127"
+serde_json = "1"
+hex = "0.4"
+# Not called here. They give the Zcash libraries a random source that exists in WebAssembly.
+getrandom = { version = "0.2", features = ["js"] }
+getrandom_04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
