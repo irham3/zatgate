@@ -1,9 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import { getAddress, isHex, parseEther } from 'viem';
+import { getAddress, isHex, parseEther, type Hex } from 'viem';
 import { orderRef } from '../shared/memo.ts';
 import type { PaymentReport, PaymentState, TillStatus } from '../shared/till.ts';
 import { paymentsIn, type Note, type Payment } from '../watcher/payments.ts';
-import { createSettler } from '../watcher/settle.ts';
+import { createSettler, type Journal } from '../watcher/settle.ts';
 import { createLimiter } from './limits.ts';
 import { initSync, merchantAddress, read } from './reader/pkg/zec_reader.js';
 import readerModule from './reader/pkg/zec_reader_bg.wasm';
@@ -26,7 +26,12 @@ export interface Env {
 interface Waiting extends PaymentReport {
   since: number;
   next: number;
+  /** False while neither Zcash source knows the transaction. */
+  seen: boolean;
 }
+
+/** 'unseen' stays inside: the buyer is told 'waiting', because a fresh transaction takes a moment to spread. */
+type Result = PaymentState | { state: 'unseen' };
 
 interface Keys {
   viewingKey: string;
@@ -38,11 +43,12 @@ const MINUTE = 60_000;
 const STATUS_MS = MINUTE;
 /** A Zcash transaction that is not mined within 40 blocks expires, so nothing is worth waiting for after two hours. */
 const GIVE_UP_MS = 120 * MINUTE;
+const GIVE_UP_UNSEEN_MS = 10 * MINUTE;
 const MAX_WAITING = 200;
 const RETRIES_PER_ALARM = 5;
 const MIN_BALANCE = parseEther('0.0001');
 const WAITING = 'waiting ';
-const REJECTED = 'rejected ';
+const SENT = 'sent ';
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -52,6 +58,7 @@ const message = (error: unknown): string => (error instanceof Error ? error.mess
  */
 export class Till extends DurableObject<Env> {
   private readonly allow = createLimiter({ perVisitor: 90, total: 900, windowMs: 10 * MINUTE });
+  private readonly allowWaiting = createLimiter({ perVisitor: 10, total: Infinity, windowMs: GIVE_UP_MS });
   private keys: Keys | null = null;
   private status: { value: Promise<TillStatus>; until: number } | null = null;
   private queue: Promise<unknown> = Promise.resolve();
@@ -67,9 +74,10 @@ export class Till extends DurableObject<Env> {
     if (!this.allow(visitor)) return { state: 'limit' };
     const key = `${WAITING}${txid} ${orderRef(memo)}`;
     const result = await this.tryPayment({ txid, memo });
-    if (result.state === 'waiting' || result.state === 'limit') await this.remember(key, { txid, memo });
-    else await this.ctx.storage.delete(key);
-    return result;
+    if (result.state === 'waiting' || result.state === 'limit' || result.state === 'unseen') {
+      await this.remember(key, { txid, memo }, result.state !== 'unseen', visitor);
+    } else await this.ctx.storage.delete(key);
+    return result.state === 'unseen' ? { state: 'waiting' } : result;
   }
 
   /** Finishes payments whose buyer has closed the page. */
@@ -80,8 +88,10 @@ export class Till extends DurableObject<Env> {
     for (const [key, entry] of due) {
       const { state } = await this.tryPayment(entry);
       const age = now - entry.since;
-      const again = (state === 'waiting' && age < GIVE_UP_MS) || state === 'limit';
-      if (again) await this.ctx.storage.put(key, { ...entry, next: now + Math.max(MINUTE, age / 4) });
+      const seen = entry.seen || state !== 'unseen';
+      const open = state === 'waiting' || state === 'unseen';
+      const again = (open && age < (seen ? GIVE_UP_MS : GIVE_UP_UNSEEN_MS)) || state === 'limit';
+      if (again) await this.ctx.storage.put(key, { ...entry, seen, next: now + Math.max(MINUTE, age / 4) });
       else await this.ctx.storage.delete(key);
     }
     const left = await this.ctx.storage.list<Waiting>({ prefix: WAITING });
@@ -96,7 +106,7 @@ export class Till extends DurableObject<Env> {
     this.keys = {
       viewingKey,
       merchant: merchantAddress(viewingKey),
-      settler: createSettler({ rpcUrls: BSC_RPC_URLS.split(','), contract: getAddress(PASS_ADDRESS), attesterKey }),
+      settler: createSettler({ rpcUrls: BSC_RPC_URLS.split(','), contract: getAddress(PASS_ADDRESS), attesterKey, journal: this.journal }),
     };
     return this.keys;
   }
@@ -116,7 +126,7 @@ export class Till extends DurableObject<Env> {
     }
   }
 
-  private async tryPayment(report: PaymentReport): Promise<PaymentState> {
+  private async tryPayment(report: PaymentReport): Promise<Result> {
     try {
       const payment = await this.findPayment(report);
       return typeof payment === 'string' ? { state: payment } : await this.inTurn(() => this.settle(payment));
@@ -128,10 +138,11 @@ export class Till extends DurableObject<Env> {
   }
 
   /** The caller must know the memo. Otherwise anyone could ask which Zcash transactions paid this merchant. */
-  private async findPayment({ txid, memo }: PaymentReport): Promise<Payment | 'waiting' | 'unmatched'> {
+  private async findPayment({ txid, memo }: PaymentReport): Promise<Payment | 'waiting' | 'unseen' | 'unmatched'> {
     const keys = this.open();
     if (!keys) return 'waiting';
     const [raw, mined] = await Promise.all([fetchTransaction(this.env.LIGHTWALLETD_URL, txid), fetchMined(this.env.EXPLORER_URL, txid)]);
+    if (!raw && !mined) return 'unseen';
     if (!raw || !mined || raw.height !== mined.height || mined.confirmations < Number(this.env.CONFIRMATIONS)) return 'waiting';
     const found = JSON.parse(read(keys.viewingKey, raw.bytes, raw.height)) as { txid: string; notes: { zat: string; memo: string }[] };
     if (found.txid !== txid) throw new Error('the Zcash server returned another transaction');
@@ -142,17 +153,11 @@ export class Till extends DurableObject<Env> {
   private async settle(payment: Payment): Promise<PaymentState> {
     const keys = this.open();
     if (!keys) return { state: 'waiting' };
-    const rejection = `${REJECTED}${payment.paymentId}`;
-    if (await this.ctx.storage.get(rejection)) return { state: 'rejected' };
-    const left = await this.settlementsLeft();
-    if (left <= 0) return { state: 'limit' };
+    if ((await this.settlementsLeft()) <= 0) return { state: 'limit' };
     const outcome = await keys.settler.settle(payment);
     if (outcome.state === 'known') return { state: 'settled' };
-    if (outcome.state === 'short') return { state: 'short' };
-    await this.countSettlement(left);
     if (outcome.state === 'settled') return { state: 'settled', bscTx: outcome.bscTx };
-    await this.ctx.storage.put(rejection, true);
-    return { state: 'rejected' };
+    return { state: outcome.state };
   }
 
   private inTurn<T>(work: () => Promise<T>): Promise<T> {
@@ -161,11 +166,22 @@ export class Till extends DurableObject<Env> {
     return result;
   }
 
-  private async remember(key: string, report: PaymentReport): Promise<void> {
-    const waiting = await this.ctx.storage.list({ prefix: WAITING });
-    if (waiting.has(key) || waiting.size >= MAX_WAITING) return;
+  /** Payments that are left out here still settle while their page is open, because the page keeps asking. */
+  private async remember(key: string, report: PaymentReport, seen: boolean, visitor: string): Promise<void> {
+    const waiting = await this.ctx.storage.list<Waiting>({ prefix: WAITING });
+    const known = waiting.get(key);
+    if (known) {
+      if (seen && !known.seen) await this.ctx.storage.put(key, { ...known, seen });
+      return;
+    }
+    if (!this.allowWaiting(visitor)) return;
+    if (waiting.size >= MAX_WAITING) {
+      const [oldest] = [...waiting].filter(([, entry]) => !entry.seen).sort(([, a], [, b]) => a.since - b.since);
+      if (!oldest) return;
+      await this.ctx.storage.delete(oldest[0]);
+    }
     const now = Date.now();
-    await this.ctx.storage.put(key, { ...report, since: now, next: now + MINUTE } satisfies Waiting);
+    await this.ctx.storage.put(key, { ...report, since: now, next: now + MINUTE, seen } satisfies Waiting);
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(now + MINUTE);
   }
 
@@ -174,9 +190,14 @@ export class Till extends DurableObject<Env> {
     return Number(this.env.DAILY_LIMIT) - (used?.day === today() ? used.count : 0);
   }
 
-  private async countSettlement(left: number): Promise<void> {
-    await this.ctx.storage.put('settlements', { day: today(), count: Number(this.env.DAILY_LIMIT) - left + 1 });
-  }
+  /** Survives a restart. Every transaction counts against the day as it is sent, also when it fails later. */
+  private readonly journal: Journal = {
+    get: (paymentId) => this.ctx.storage.get<Hex>(`${SENT}${paymentId}`),
+    set: async (paymentId, bscTx) => {
+      const count = Number(this.env.DAILY_LIMIT) - (await this.settlementsLeft()) + 1;
+      await this.ctx.storage.put({ [`${SENT}${paymentId}`]: bscTx, settlements: { day: today(), count } });
+    },
+  };
 }
 
 const today = (): string => new Date().toISOString().slice(0, 10);

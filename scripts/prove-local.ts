@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { ShieldedTransaction } from '@ledgerhq/zcash-utils';
-import { createPublicClient, http, isAddress, parseAbi, toHex } from 'viem';
+import { createPublicClient, createTestClient, http, isAddress, parseAbi, toFunctionSelector, toHex } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
 import { bscTestnet } from '../shared/chain.ts';
 import { buildMemo, orderRef } from '../shared/memo.ts';
+import { paymentsIn } from '../watcher/payments.ts';
+import { createSettler } from '../watcher/settle.ts';
 
 const RPC = 'http://127.0.0.1:8597';
 // Anvil's public development phrase. These keys hold nothing outside the local chain.
@@ -126,6 +128,40 @@ try {
   assert.match(watcher.log(), /item 1 costs 100000 zat, got 99999/);
   assert.equal(readFileSync(join(workdir, 'evidence.jsonl'), 'utf8').trim().split('\n').length, 2);
   console.log('ok: 5 incoming payments, 2 passes. The repeat, the underpayment and the stray memo minted nothing');
+
+  const attesterKey = attester.getHdKey().privateKey;
+  assert(attesterKey);
+  const settler = createSettler({ rpcUrls: [RPC], contract, attesterKey: toHex(attesterKey) });
+  const node = createTestClient({ chain: bscTestnet, mode: 'anvil', transport: http(RPC) });
+  const sentSoFar = (): Promise<number> => chain.getTransactionCount({ address: attester.address, blockTag: 'pending' });
+  const hostile = '0x00000000000000000000000000000000000bad01';
+  /** A recipient whose hook reverts with the contract's own error, to look like a rotated key. */
+  const forgery = `0x63${toFunctionSelector('NotAttester()').slice(2)}5f526004601cfd` as const;
+  const paidBy = (id: string, nonce: string) => {
+    const [found] = paymentsIn(id.repeat(32), [{ memo: buildMemo({ itemId: 1, recipient: hostile, nonce }), zat: 100_000n }]);
+    assert(found);
+    return found;
+  };
+  const before = await sentSoFar();
+
+  await node.setCode({ address: hostile, bytecode: forgery });
+  assert.equal((await settler.settle(paidBy('e1', '00000000000000e1'))).state, 'rejected');
+  assert.equal(await sentSoFar(), before);
+  console.log('ok: a recipient that forges NotAttester is refused before any gas is spent');
+
+  await node.setCode({ address: hostile, bytecode: '0x' });
+  await node.setAutomine(false);
+  const trap = paidBy('e2', '00000000000000e2');
+  const first = settler.settle(trap);
+  for (let i = 0; i < 50 && (await sentSoFar()) === before; i++) await sleep(100);
+  await assert.rejects(settler.settle(trap), /not mined yet/);
+  await node.setCode({ address: hostile, bytecode: forgery });
+  await node.mine({ blocks: 1 });
+  await node.setAutomine(true);
+  assert.equal((await first).state, 'rejected');
+  assert.equal((await settler.settle(trap)).state, 'rejected');
+  assert.equal(await sentSoFar(), before + 1);
+  console.log('ok: a payment that reverts when mined costs gas once, however often it is retried');
 } finally {
   anvil.kill();
   rmSync(workdir, { recursive: true, force: true });

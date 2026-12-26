@@ -1,6 +1,7 @@
 /** A transaction as a lightwalletd server returned it. The caller must still check its id. */
 export interface RawTransaction {
   bytes: Uint8Array;
+  /** 0 while the transaction is not mined. */
   height: number;
 }
 
@@ -41,7 +42,7 @@ export function parseRawTransaction(message: Uint8Array): RawTransaction | null 
     } else throw new Error('The Zcash server sent an unknown field');
   }
   // Transactions that are not mined come back with height 0 or all bits set.
-  return bytes && height > 0 && height < 2 ** 32 ? { bytes, height } : null;
+  return bytes && { bytes, height: height < 2 ** 32 ? height : 0 };
 }
 
 /** The first data frame of a gRPC-web answer, or null when the server knows nothing. */

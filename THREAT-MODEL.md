@@ -38,12 +38,12 @@ flowchart LR
 | Stolen attester key | Passes minted without payment | Merchant rotates it with `setAttester` | Passes already minted stay |
 | Same payment submitted twice | Second mint | `settled[paymentId]` rejects it | |
 | Underpayment | No pass | Watcher skips it; the price is read from the contract | No automatic refund |
-| Recipient contract rejects the NFT | Settlement reverts | Gas limit on `settle`; the watcher logs and skips the order | The merchant may pay gas once |
+| Recipient contract rejects the NFT | Settlement reverts | Gas limit on `settle`; the watcher skips the order, and records each transaction before sending it so a retry does not pay twice | The merchant may pay gas once |
 | Watcher restarts | Old payments scanned again | `settled` on chain | Rescan gets slower over time |
 | Chain reorganisation on Zcash | A pass for a payment that disappears | `ZEC_CONFIRMATIONS` | The default is 1, which is low for anything of value |
 | Malicious lightwalletd | Withholds payments, or reports one that was never mined | Run your own server, or point `ZEC_GRPC_URL` at one you trust | `npx zatgate watch` does not verify inclusion itself. The hosted till asks a second, independent explorer before it mints |
 | Tampered checkout page | Buyer pays the wrong address | Content security policy in `web/public/_headers` and `vercel.json` | The buyer should check the address in the wallet |
-| Flood of reports to the hosted till | The till is busy for others | 90 requests per visitor and 900 in total per 10 minutes, a small body limit, retries that slow down | A determined flood can still close it for a while |
+| Flood of reports to the hosted till | The till is busy for others | 90 requests per visitor and 900 in total per 10 minutes, at most 10 waiting payments per visitor, a small body limit, retries that slow down. A whole IPv6 /64 counts as one visitor | A determined flood can still close it for a while |
 | Hosted till drained of gas | No more passes | At most 50 passes a day, and only for a real payment at the listed price; it closes itself when gas runs low | The owner tops it up by hand |
 
 ## Privacy that Zatgate does not give

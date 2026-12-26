@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ShieldedNote, ShieldedTransaction } from '@ledgerhq/zcash-utils';
+import { createLimiter, visitorKey } from '../hosted/limits.ts';
 import { buildMemo, parseMemo } from '../shared/memo.ts';
 import { incomingNotes, paymentsIn } from '../watcher/payments.ts';
 
@@ -39,4 +40,13 @@ test('only incoming notes with an order memo count as payment', () => {
     paymentsIn(tx.txid, incomingNotes(tx)).map((payment) => [payment.recipient, payment.paidZat]),
     [[recipient, 100_000n]],
   );
+});
+
+test('the addresses of one IPv6 network share one allowance', () => {
+  assert.equal(visitorKey('2001:db8:0:1::5'), visitorKey('2001:0db8:0000:0001:ffff::9'));
+  assert.notEqual(visitorKey('2001:db8:0:1::5'), visitorKey('2001:db8:0:2::5'));
+  assert.equal(visitorKey('::ffff:192.0.2.1'), visitorKey('192.0.2.1'));
+  assert.notEqual(visitorKey('192.0.2.1'), visitorKey('192.0.2.2'));
+  const allow = createLimiter({ perVisitor: 1, total: 9, windowMs: 1000 });
+  assert.deepEqual([allow('2001:db8::1', 0), allow('2001:db8::2', 0), allow('2001:db8::2', 1000)], [true, false, true]);
 });
