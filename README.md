@@ -14,7 +14,7 @@ There is no swap and no bridge. The order travels inside the encrypted Zcash mem
 
 ## Use it
 
-**See it work:** open https://zatgate.pages.dev. It replays our real testnet payment and reads the pass from the contract. You need no wallet and no account.
+**See it work:** open https://zatgate.pages.dev. It replays our real testnet payment and reads the pass from the contract. You need no wallet and no account. There is also a [2:14 film](https://youtu.be/ORCAaNdjEH0).
 
 **Buy a test pass:** open the [checkout](https://zatgate.pages.dev/checkout.html), and pay free test ZEC from a Zcash testnet wallet. The page tells you when its watcher is not taking payments; you can still preview an order then.
 
