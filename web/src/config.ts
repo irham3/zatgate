@@ -8,6 +8,8 @@ export const ITEMS = [
 
 export type Item = (typeof ITEMS)[number];
 
+export const BSC_RPC = 'https://data-seed-prebsc-1-s1.bnbchain.org:8545';
+
 export interface Config {
   pass: Address;
   merchant: string;
@@ -21,5 +23,5 @@ export function loadConfig(env: ImportMetaEnv = import.meta.env): Config | null 
   // Mainnet addresses start with u1. Refuse them so a demo can never move real ZEC.
   if (typeof merchant !== 'string' || !merchant.startsWith('utest1')) return null;
   const rpc: unknown = env.VITE_BSC_RPC_URL;
-  return { pass, merchant, rpcUrl: typeof rpc === 'string' && rpc ? rpc : 'https://data-seed-prebsc-1-s1.bnbchain.org:8545' };
+  return { pass, merchant, rpcUrl: typeof rpc === 'string' && rpc ? rpc : BSC_RPC };
 }

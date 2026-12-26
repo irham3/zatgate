@@ -1,0 +1,163 @@
+/* The rendered lock. Each film is a stack of stills with the moving picture on top; one layer shows at a time. */
+.film {
+  isolation: isolate;
+}
+.film > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s 0.05s;
+}
+.film > .on {
+  opacity: 1;
+  z-index: 1;
+  transition-delay: 0s;
+}
+/* The hero picture hangs on the column between the two panels: 36 units wide, with the boat's berth at 50% and 60%. */
+.hero {
+  isolation: isolate;
+  background: #b9bab6;
+}
+.hero:before {
+  height: 280px;
+  background: linear-gradient(#d3d4d1f5 35%, #cfd0cdc7 66%, #cbccc900);
+}
+.bench {
+  z-index: auto;
+}
+.bench .win,
+.plate {
+  z-index: 2;
+}
+.bench .win {
+  position: relative;
+}
+.top nav {
+  white-space: nowrap;
+}
+#hero-film {
+  position: absolute;
+  z-index: 0;
+  left: calc(50% + 6px);
+  top: 48%;
+  width: max(1800px, 100vw + 130px);
+  aspect-ratio: 2160 / 1320;
+  translate: -50% -60%;
+}
+.head p {
+  max-width: 24em;
+  color: #262d2e;
+  font-weight: 450;
+}
+.read {
+  border: 0;
+  border-radius: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+.read:hover {
+  background: #3a4445;
+}
+.read:disabled {
+  background: #6b7374;
+  cursor: progress;
+}
+.stored .check {
+  align-items: center;
+  margin-top: 7px;
+}
+/* Keeps its place while a payment replays, so the panels hold their height. */
+.check[inert] {
+  visibility: hidden;
+}
+.check a {
+  font-size: 13.5px;
+  text-underline-offset: 3px;
+}
+.answer {
+  padding: 0 15px 12px;
+  background: #e6e9e6;
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+}
+/* The walk */
+.stage {
+  background: #a9aba7;
+}
+#walk-film {
+  position: absolute;
+  inset: 0;
+}
+.cards .bar .logo {
+  font-weight: 600;
+}
+.cards .bar {
+  height: 40px;
+  margin-bottom: -4px;
+}
+@media (max-height: 790px) and (min-height: 561px) and (min-width: 700px) {
+  .head {
+    top: 20px;
+    gap: 9px;
+  }
+  h1 {
+    font-size: clamp(38px, 4.5vw, 58px);
+  }
+  .head p {
+    font-size: 16.5px;
+    line-height: 1.36;
+  }
+  .bench {
+    bottom: 22px;
+  }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .hero:before {
+    height: 52%;
+    mask: none;
+    background: linear-gradient(#d3d4d1f7 50%, #cfd0cd00);
+  }
+  #hero-film {
+    left: 60%;
+    top: 74%;
+    width: max(1130px, 136vw);
+  }
+}
+@media (max-width: 980px) and (min-width: 700px) {
+  .top {
+    gap: 20px;
+  }
+  .top nav {
+    gap: 16px;
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 699px) {
+  .hero {
+    background: var(--ground) var(--grain);
+  }
+  .gap {
+    overflow: hidden;
+  }
+  #hero-film {
+    left: 46%;
+    top: 47%;
+    width: 282vw;
+  }
+  /* The card sits under the picture, so it never covers the boat. */
+  .stage {
+    background: var(--dark);
+  }
+  #walk-film {
+    bottom: 214px;
+  }
+}
