@@ -1,4 +1,4 @@
-// These are the files `forge build` compiles, not copies of them.
+// These are the files `forge build` compiles, not copies of them. Only the import path is the installed one.
 import membership from '../../contracts/src/examples/Membership.sol?raw';
 import passShop from '../../contracts/src/examples/PassShop.sol?raw';
 import storeCredit from '../../contracts/src/examples/StoreCredit.sol?raw';
@@ -11,12 +11,12 @@ interface Example {
   code: string;
 }
 
-const example = (file: string, outcome: string, source: string): Example => ({ file, outcome, code: source.replace(/^\/\/ SPDX.*\n/, '').trim() });
+const example = (file: string, outcome: string, source: string): Example => ({ file, outcome, code: source.replace(/^\/\/ SPDX.*\n/, '').replace('../ZecPayable.sol', 'zatgate/ZecPayable.sol').trim() });
 
 const EXAMPLES: Record<string, Example> = {
-  pass: example('PassShop.sol', 'The buyer gets an NFT pass at the address in the order', passShop),
-  member: example('Membership.sol', 'Each payment adds 30 days to that address', membership),
-  credit: example('StoreCredit.sol', 'The balance grows by the listed price, in zatoshi', storeCredit),
+  pass: example('PassShop.sol', 'The buyer gets an NFT pass at the address in the order.', passShop),
+  member: example('Membership.sol', 'Each payment adds 30 days to that address.', membership),
+  credit: example('StoreCredit.sol', 'The balance grows by the listed price, in zatoshi.', storeCredit),
 };
 
 const TOKENS = /(\/\/.*$)|\b(pragma|solidity|import|from|contract|is|constructor|function|internal|override|mapping|public|address|uint256|uint32|bytes32|if|days)\b|\b(ZecPayable|_onZecPaid)\b/g;

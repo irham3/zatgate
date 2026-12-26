@@ -1,9 +1,9 @@
 import { formatUnits, getAddress, isAddress } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
-import { BSC_RPC, ITEMS } from './config.ts';
+import { openBoats } from './boats.ts';
+import { ITEMS } from './config.ts';
 import { el, shorten, write } from './dom.ts';
-import { END, openFilm } from './film.ts';
-import filmUrl from './lock-film/hero.mp4';
+import { END } from './film.ts';
 import { LIVE } from './live.ts';
 import { animate, EASE, fieldError, fold, say, still } from './motion.ts';
 import { randomNonce } from './random.ts';
@@ -12,7 +12,7 @@ const MINTED_AT = 3.25;
 
 const form = el<HTMLFormElement>('order');
 const recipient = el<HTMLInputElement>('to');
-const film = openFilm(el('hero-film'), filmUrl);
+const film = openBoats('hero-film');
 let nonce: string = LIVE.nonce;
 /** The order whose pass the first screen shows as delivered. */
 let paid: string | null = LIVE.memo;
@@ -85,7 +85,7 @@ function editOrder(): void {
   paid = null;
   fieldError(recipient, el('to-error'), '');
   store(null);
-  film.rest(0);
+  film.choose(selected().id, 0);
   tell(0);
   showOrder();
 }
@@ -93,7 +93,7 @@ function editOrder(): void {
 function submitOrder(): void {
   const memo = currentMemo();
   if (!memo) {
-    fieldError(recipient, el('to-error'), 'That is not a BNB Chain address. It starts with 0x and has 42 characters');
+    fieldError(recipient, el('to-error'), 'That is not a BNB Chain address. It starts with 0x and has 42 characters.');
     recipient.focus();
     return;
   }
@@ -107,13 +107,13 @@ async function readContract(): Promise<void> {
   button.disabled = true;
   try {
     const { passReader } = await import('./chain.ts');
-    const found = await passReader({ pass: LIVE.contract, rpcUrl: BSC_RPC }).storedPass(LIVE.ref);
+    const found = await passReader(LIVE.contract).storedPass(LIVE.ref);
     if (!found) throw new Error('No pass is stored for this order');
     write(el('verdict'), `Pass #${found.token} minted`);
     write(el('stored-owner'), shorten(found.owner));
-    answer.textContent = `The contract answered at block ${found.block.toLocaleString('en')}`;
+    answer.textContent = `The contract answered at block ${found.block.toLocaleString('en')}.`;
   } catch {
-    answer.textContent = 'BSC testnet did not answer. Try again in a moment';
+    answer.textContent = 'BSC testnet did not answer. Try again in a moment.';
   } finally {
     button.disabled = false;
   }

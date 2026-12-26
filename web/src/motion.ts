@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { animate, inView, stagger } from 'motion';
-import { all, el, write } from './dom.ts';
+import { all, write } from './dom.ts';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,32 +18,6 @@ export function startSmoothScroll(): Lenis | null {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
   return lenis;
-}
-
-// ---- one switch for everything that keeps moving by itself
-type Listener = (paused: boolean) => void;
-const listeners: Listener[] = [];
-let paused = still;
-
-export const isPaused = (): boolean => paused;
-
-/** Calls back now, and again whenever the visitor pauses or plays the page. */
-export function onPause(listener: Listener): void {
-  listeners.push(listener);
-  listener(paused);
-}
-
-export function setPaused(next: boolean): void {
-  paused = next;
-  el('pause').setAttribute('aria-pressed', String(next));
-  el('pause-label').textContent = next ? 'Play motion' : 'Pause motion';
-  for (const listener of listeners) listener(next);
-}
-
-export function wirePause(): void {
-  const button = el<HTMLButtonElement>('pause');
-  button.hidden = still;
-  button.addEventListener('click', () => setPaused(!paused));
 }
 
 // ---- small changes that are always animated

@@ -8,8 +8,6 @@ export default defineConfig({
     emptyOutDir: true,
     // The production policy allows files from this site only, so nothing may become a data: URL.
     assetsInlineLimit: 0,
-    // three.js is one lazy chunk and does not split further.
-    chunkSizeWarningLimit: 800,
-    rolldownOptions: { input: ['web/index.html', 'web/checkout.html', 'web/404.html'] },
+    rolldownOptions: { input: ['web/index.html', 'web/checkout.html', 'web/docs.html', 'web/404.html'] },
   },
 });

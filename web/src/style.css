@@ -1,5 +1,4 @@
 :root {
-  --still: url(./still.jpg);
   --grain: url(./grain.jpg);
   --slab: url(./slab.jpg);
   --ground: #d2d4d2;
@@ -272,19 +271,7 @@ footer :focus-visible {
   min-height: 640px;
   max-height: 900px;
   overflow: hidden;
-  background: #c4c7c6 center/cover var(--still);
-}
-#lock {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-canvas {
-  visibility: hidden;
-}
-canvas.drawn {
-  visibility: visible;
+  background: #b9bab6;
 }
 .hero:before {
   content: "";
@@ -296,8 +283,7 @@ canvas.drawn {
   pointer-events: none;
 }
 .head,
-.bench,
-.pause {
+.bench {
   z-index: 2;
 }
 .head {
@@ -527,35 +513,6 @@ h1 {
   color: var(--ink);
   font-weight: 600;
 }
-.pause {
-  position: absolute;
-  right: max(24px, calc(50vw - 580px));
-  top: clamp(24px, 4.4vh, 46px);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 6px;
-  background: #e9ebe9;
-  box-shadow: inset 0 0 0 1px #1b202133;
-  font-size: 14px;
-  font-weight: 500;
-}
-.pause:hover {
-  background: #fff;
-}
-.pause span {
-  display: flex;
-}
-.pause .p2,
-.pause[aria-pressed="true"] .p1 {
-  display: none;
-}
-.pause[aria-pressed="true"] .p2 {
-  display: flex;
-}
 
 .follow {
   background: var(--dark);
@@ -616,7 +573,7 @@ h1 {
 .stage {
   position: relative;
   overflow: hidden;
-  background: #c4c7c6 center/cover var(--still);
+  background: #b9bab6;
 }
 .cards {
   position: absolute;
@@ -1102,9 +1059,6 @@ tbody tr {
 tbody tr:hover {
   background: #edefed;
 }
-tbody tr + tr {
-  box-shadow: inset 0 1px 0 #d8dbd9;
-}
 td:first-child {
   font-family: inherit;
   font-weight: 600;
@@ -1209,7 +1163,7 @@ footer {
   align-content: end;
   background:
     linear-gradient(#1d252600 5%, #1d2526f2 82%, #1d2526),
-    center 40% / cover var(--still);
+    center 62% / max(100%, 1500px) url(./lock-film/hero-end-2880.webp);
 }
 .foot-cta h2 {
   font-size: clamp(36px, 5.4vw, 70px);
@@ -1221,26 +1175,6 @@ footer {
   align-items: center;
   padding: 28px max(24px, calc(50vw - 580px)) 40px;
   font-size: 15px;
-}
-.foot-row a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  min-height: 44px;
-}
-.chip {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  background: #fff;
-  border-radius: 7px;
-}
-.chip img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
 }
 .foot-row p {
   flex-basis: 100%;
@@ -1273,17 +1207,8 @@ footer {
 .link:hover {
   color: var(--teal);
 }
-.till .checkout {
-  align-self: end;
-}
-.till .checkout .pay {
-  margin-top: 14px;
-}
 #items {
   font-size: 14px;
-}
-#items:not(:has(label)) {
-  padding: 11px 12px;
 }
 .notice {
   padding: 10px 0 13px;
@@ -1291,15 +1216,9 @@ footer {
   line-height: 1.35;
   color: var(--soft);
 }
-.notice b {
-  color: var(--ink);
-}
 .notice .btn {
   margin-top: 8px;
   width: 100%;
-}
-.slip {
-  align-self: end;
 }
 .slip h2 {
   font-size: 14px;
@@ -1321,38 +1240,6 @@ footer {
   font-size: 14.5px;
   color: var(--soft);
 }
-.pay-box {
-  overflow: hidden;
-  padding: 0 15px;
-}
-.pay-box .btn {
-  width: 100%;
-}
-.pay-box .btn img {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-}
-#pay-status {
-  font-size: 13.5px;
-  line-height: 1.4;
-  padding: 8px 0;
-  overflow-wrap: anywhere;
-}
-.pay-box details {
-  margin: 0 -15px;
-  box-shadow: inset 0 1px 0 var(--rule);
-  border-radius: 0;
-}
-.pay-box summary {
-  font-size: 15px;
-  letter-spacing: 0;
-  padding: 11px 15px;
-}
-.pay-box details p {
-  padding: 0 15px 10px;
-  font-size: 13.5px;
-}
 .manual {
   padding: 0 15px 8px;
 }
@@ -1371,8 +1258,6 @@ footer {
 }
 .manual code {
   overflow-wrap: anywhere;
-  max-height: 74px;
-  overflow-y: auto;
 }
 .manual button {
   border: 0;
@@ -1393,23 +1278,14 @@ footer {
   gap: 16px;
   padding: clamp(40px, 9vh, 90px) max(24px, calc(50vw - 580px));
   background:
-    linear-gradient(#d9dbdaf5 34%, #d9dbda00 62%),
-    center/cover var(--still);
+    linear-gradient(var(--ground) 260px, #d2d4d200 330px),
+    center 20px / max(100%, 1500px) no-repeat url(./lock-film/hero-start-2880.webp) #b9bab6;
 }
 .lost p {
   font-size: 18px;
   color: #2f3738;
 }
 
-.till .checkout {
-  padding-bottom: 14px;
-}
-.till .notice {
-  padding-bottom: 0;
-}
-.till fieldset:has(#items:empty) {
-  display: none;
-}
 .btn.pay:disabled,
 .btn.pay:disabled:hover {
   color: #656c6d;
@@ -1421,22 +1297,6 @@ footer {
 }
 .manual dd {
   align-items: baseline;
-}
-/* The checkout can grow, with an error or the payment details, so its hero is as tall as its content. */
-.counter {
-  height: auto;
-  max-height: none;
-  min-height: calc(100svh - 60px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 28px;
-  padding: clamp(24px, 4.4vh, 46px) max(24px, calc(50vw - 580px)) clamp(28px, 5vh, 56px);
-}
-.counter .head,
-.counter .bench {
-  position: relative;
-  inset: auto;
 }
 @media (max-width: 1100px) and (min-width: 700px) {
   .bench {
@@ -1504,14 +1364,6 @@ footer {
   }
   h1 {
     font-size: clamp(29px, 4.1vw, 40px);
-  }
-  .pause {
-    top: auto;
-    bottom: 12px;
-    left: 24px;
-    right: auto;
-    min-height: 32px;
-    font-size: 13px;
   }
   .bench {
     grid-template-columns: 1fr 310px;
@@ -1663,11 +1515,6 @@ footer {
     font-size: 13.5px;
     max-width: 88%;
   }
-  #lock {
-    inset: auto 0 auto;
-    top: var(--strip-top, 0);
-    height: var(--strip-height, 236px);
-  }
   .checkout {
     order: 0;
     margin-top: -1px;
@@ -1698,11 +1545,6 @@ footer {
   }
   .code pre {
     font-size: 11.4px;
-  }
-  .pause {
-    position: static;
-    margin: 16px auto 0;
-    min-height: 44px;
   }
   .pin {
     height: calc(100svh - 56px);
@@ -1842,52 +1684,3 @@ footer {
   }
 }
 
-@media (max-width: 980px) and (min-width: 700px) {
-  .till {
-    grid-template-rows: minmax(200px, 1fr) auto;
-  }
-  .till .checkout {
-    grid-row: 1/3;
-  }
-  .till .gap {
-    min-height: 0;
-  }
-  .till .slip {
-    grid-column: 2;
-  }
-}
-@media (max-height: 560px) and (min-width: 700px) {
-  .counter {
-    min-height: calc(100svh - 48px);
-    padding: 12px 24px;
-  }
-  .counter .head {
-    position: absolute;
-    inset: 18px auto auto 24px;
-  }
-  .till {
-    grid-template: 316px auto/1fr 310px;
-  }
-  .till .checkout {
-    grid-area: 1/2/3/3;
-    align-self: start;
-  }
-  .till .slip {
-    grid-area: 2/1;
-    align-self: start;
-  }
-  .counter .pause {
-    top: 290px;
-    bottom: auto;
-  }
-}
-@media (max-width: 699px) {
-  .counter {
-    display: block;
-    padding: 22px 18px 24px;
-  }
-  .till .slip {
-    margin-top: 16px;
-    align-self: stretch;
-  }
-}

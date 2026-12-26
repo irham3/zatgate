@@ -30,7 +30,7 @@ export function wireCopyButtons(statusLine: HTMLElement): void {
           statusLine.textContent = '';
         }, 1500);
       },
-      () => (statusLine.textContent = 'Copy failed. Select the text instead'),
+      () => (statusLine.textContent = 'Copy failed. Select the text instead.'),
     );
   });
 }

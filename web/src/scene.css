@@ -16,14 +16,18 @@
   z-index: 1;
   transition-delay: 0s;
 }
-/* The hero picture hangs on the column between the two panels: 36 units wide, with the boat's berth at 50% and 60%. */
+/* The crane stands on the plate and ends below the text. It fills 34% to 74% of the picture's height,
+   so the picture is sized from the room between the two. */
 .hero {
+  --height: clamp(640px, 100svh - 60px, 900px);
+  --crane-top: 246px;
+  --bench-bottom: clamp(28px, 5vh, 56px);
   isolation: isolate;
   background: #b9bab6;
 }
 .hero:before {
-  height: 280px;
-  background: linear-gradient(#d3d4d1f5 35%, #cfd0cdc7 66%, #cbccc900);
+  height: var(--crane-top);
+  background: linear-gradient(#d3d4d1f5 40%, #cfd0cdb8 78%, #cbccc900);
 }
 .bench {
   z-index: auto;
@@ -42,10 +46,10 @@
   position: absolute;
   z-index: 0;
   left: calc(50% + 6px);
-  top: 48%;
-  width: max(1800px, 100vw + 130px);
+  bottom: 48px;
+  width: max(100vw + 100px, min(2020px, (var(--height) - var(--crane-top) - var(--bench-bottom) - 48px) * 4.12));
   aspect-ratio: 2160 / 1320;
-  translate: -50% -60%;
+  translate: -50% 26%;
 }
 .head p {
   max-width: 24em;
@@ -105,6 +109,10 @@
   margin-bottom: -4px;
 }
 @media (max-height: 790px) and (min-height: 561px) and (min-width: 700px) {
+  .hero {
+    --crane-top: 212px;
+    --bench-bottom: 22px;
+  }
   .head {
     top: 20px;
     gap: 9px;
@@ -121,15 +129,22 @@
   }
 }
 @media (max-height: 560px) and (min-width: 700px) {
+  .hero {
+    --crane-top: 142px;
+  }
   .hero:before {
-    height: 52%;
     mask: none;
-    background: linear-gradient(#d3d4d1f7 50%, #cfd0cd00);
   }
   #hero-film {
-    left: 60%;
-    top: 74%;
-    width: max(1130px, 136vw);
+    left: 66%;
+    top: 126px;
+    bottom: auto;
+    width: max(1130px, 144vw);
+    translate: -50% -34%;
+  }
+  .hero .plate {
+    left: 0;
+    right: auto;
   }
 }
 @media (max-width: 980px) and (min-width: 700px) {
@@ -151,7 +166,9 @@
   #hero-film {
     left: 46%;
     top: 47%;
+    bottom: auto;
     width: 282vw;
+    translate: -50% -60%;
   }
   /* The card sits under the picture, so it never covers the boat. */
   .stage {
@@ -159,5 +176,281 @@
   }
   #walk-film {
     bottom: 214px;
+  }
+}
+/* The checkout's payment desk: it unfolds under the scene once an order is written. */
+.desk {
+  background: var(--dark);
+  color: #fff;
+  overflow: hidden;
+}
+.desk-in {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 56px;
+  padding: clamp(44px, 8vh, 84px) max(24px, calc(50vw - 580px));
+}
+.desk-l,
+.ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  font-size: 18px;
+}
+.desk-l p {
+  max-width: 25em;
+  color: #d3dada;
+}
+.desk .btn img {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+}
+.desk .btn.white:disabled {
+  color: #c3cbcb;
+  background: #3a4648;
+}
+.desk-l :focus-visible {
+  outline-color: #fff;
+}
+.other {
+  color: var(--ink);
+  font-size: 15px;
+  padding-bottom: 15px;
+}
+.other > p {
+  padding: 4px 15px 10px;
+}
+.desk-l p:empty,
+.found:empty {
+  display: none;
+}
+#pay {
+  scroll-margin-top: 60px;
+}
+.found {
+  margin-top: 12px;
+}
+.other form {
+  padding: 0 15px;
+}
+.other .btn {
+  margin-top: 12px;
+  width: 100%;
+}
+.build-l,
+.run,
+.run li {
+  min-width: 0;
+}
+.run {
+  grid-template-columns: minmax(0, 1fr);
+}
+.build-l > .btn {
+  margin-top: 26px;
+}
+.build .btn.white {
+  color: var(--ink);
+}
+.cmd code {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 12px 0;
+}
+.cmd button {
+  flex: none;
+}
+.foot-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.slip {
+  align-self: end;
+}
+.notice {
+  padding-bottom: 14px;
+}
+/* Docs */
+.docs {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 720px);
+  gap: 72px;
+  padding: clamp(40px, 7vh, 72px) max(24px, calc(50vw - 580px)) 90px;
+}
+.docs aside nav {
+  position: sticky;
+  top: 92px;
+  display: grid;
+}
+.docs aside a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  font-size: 15.5px;
+  text-decoration: none;
+  color: var(--soft);
+}
+.docs aside a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs h1 {
+  font-size: clamp(36px, 4.6vw, 58px);
+}
+.docs h2 {
+  font-size: 32px;
+  margin: 64px 0 14px;
+}
+.docs h3 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.docs p,
+.docs article li {
+  max-width: 41em;
+}
+.docs p + p {
+  margin-top: 12px;
+}
+.docs .lead {
+  margin-top: 18px;
+  font-size: 18px;
+}
+.docs p code {
+  font-size: 0.9em;
+  background: #e6e9e6;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.walk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+  counter-reset: step;
+}
+.walk h3:before {
+  counter-increment: step;
+  content: counter(step) ". ";
+}
+.docs .walk li {
+  max-width: none;
+}
+.docs section > ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.snippet {
+  margin: 14px 0;
+  background: var(--dark);
+  color: #fff;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.snippet .bar {
+  background: var(--dark2);
+  padding-right: 4px;
+}
+.snippet button {
+  min-height: 42px;
+  padding: 0 13px;
+  border: 0;
+  background: none;
+  color: #d3dada;
+  font-size: 14px;
+}
+.snippet button:hover {
+  color: #fff;
+}
+.snippet :focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+.snippet pre {
+  padding: 14px 15px 16px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.docs table {
+  margin: 18px 0;
+}
+.docs td,
+.docs td:last-child {
+  text-align: left;
+  padding: 10px 18px;
+  font-family: inherit;
+}
+@media (max-width: 860px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .docs aside nav {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 699px) {
+  .docs {
+    padding-inline: 18px;
+  }
+  .docs tr {
+    grid-template-columns: 1fr;
+  }
+  .docs td,
+  .docs td:last-child {
+    display: block;
+    padding: 2px 16px;
+    font-size: 15px;
+  }
+  .docs td:nth-child(2):before {
+    content: "Zcash: ";
+    color: var(--soft);
+  }
+  .docs td:nth-child(3):before {
+    content: "BNB Chain: ";
+    color: var(--soft);
+  }
+  .desk-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding-inline: 18px;
+  }
+}
+.real {
+  align-self: end;
+}
+.real .pay {
+  margin-top: 14px;
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .real .hint {
+    display: none;
+  }
+  .gap[data-place="outside"] .plate {
+    left: auto;
+    right: 14px;
+  }
+}
+@media (max-width: 699px) {
+  .slip {
+    align-self: stretch;
+  }
+  /* The strip is narrow, so it follows the boat from the first gate to the last. */
+  .gap[data-place] #hero-film {
+    transition: left 1.6s var(--ease);
+  }
+  .gap[data-place="outside"] #hero-film {
+    left: 108%;
+  }
+  .gap[data-place="sealed"] #hero-film {
+    left: 62%;
   }
 }

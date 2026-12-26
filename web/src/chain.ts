@@ -1,7 +1,7 @@
 import { createPublicClient, http, type Address, type Hex } from 'viem';
 import { bscTestnet } from '../../shared/chain.ts';
 import { passAbi } from '../../shared/abi.ts';
-import { ITEMS, type Config, type Item } from './config.ts';
+import { BSC_RPC, ITEMS, type Item } from './config.ts';
 
 export interface StoredPass {
   token: bigint;
@@ -9,8 +9,8 @@ export interface StoredPass {
   block: bigint;
 }
 
-export function passReader({ pass, rpcUrl }: Pick<Config, 'pass' | 'rpcUrl'>) {
-  const client = createPublicClient({ chain: bscTestnet, transport: http(rpcUrl) });
+export function passReader(pass: Address) {
+  const client = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC) });
   const contract = { address: pass, abi: passAbi } as const;
   const tokenOfOrder = (ref: Hex): Promise<bigint> => client.readContract({ ...contract, functionName: 'passOfOrder', args: [ref] });
   return {
