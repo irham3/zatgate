@@ -22,7 +22,7 @@ Zatgate has no swap and no bridge. The order travels inside the encrypted Zcash 
 | Verifiable evidence of the ZEC flow, such as transaction hashes | [Evidence](#evidence) | **Met.** Both transactions are linked |
 | Problem, ZEC use case and value to BNB Chain | [README](../README.md#the-problem) | Met |
 | App website | https://zatgate.pages.dev | Met |
-| X post and video pitch | Film recorded (2:03) | **Not met.** Neither is published |
+| X post and video pitch | [Film published, 2:14](https://youtu.be/ORCAaNdjEH0) | **Partly met.** The X post is not published |
 
 ## The live run
 
