@@ -17,11 +17,11 @@ Zatgate has no swap and no bridge. The order travels inside the encrypted Zcash 
 | At least one verifiable end-to-end flow with a meaningful connection to BNB Chain | [watcher](../watcher/main.ts), [ZecPayable](../contracts/src/ZecPayable.sol) | **Met.** On 26 December 2026 one shielded payment became one pass. [Transactions](#the-live-run) |
 | Native ZEC (encouraged) | Shielded payment with the order in the memo | Met. The live run paid 0.001 TAZ, shielded, with the order in the memo |
 | NoirWallet Zcash Wallet Adapter (encouraged) | [web/src/zcash.ts](../web/src/zcash.ts) | Built. Tried with a stand-in for the extension, not with Noir itself. The live run used a command-line wallet |
-| Accessible demo or reproducible run instructions | [Live page](https://zatgate.vercel.app), [Run it](../README.md#run-it) | Met. The first screen plays one payment as a demo. The checkout is in preview mode |
+| Accessible demo or reproducible run instructions | [Live page](https://zatgate.pages.dev), [Run it](../README.md#run-it) | Met. The first screen plays one payment as a demo. The checkout is in preview mode |
 | GitHub repository with setup and integration instructions | [README](../README.md) | Met |
 | Verifiable evidence of the ZEC flow, such as transaction hashes | [Evidence](#evidence) | **Met.** Both transactions are linked |
 | Problem, ZEC use case and value to BNB Chain | [README](../README.md#the-problem) | Met |
-| App website | https://zatgate.vercel.app | Met, preview mode |
+| App website | https://zatgate.pages.dev | Met, preview mode |
 | X post and video pitch | Film recorded (2:03) | **Not met.** Neither is published |
 
 ## The live run
