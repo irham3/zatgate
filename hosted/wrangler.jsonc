@@ -1,0 +1,21 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "zatgate-watcher",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "TILL", "class_name": "Till" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Till"] }],
+  // ZEC_UFVK and ATTESTER_PRIVATE_KEY are secrets. `npm run watcher:deploy` uploads them.
+  "vars": {
+    "PASS_ADDRESS": "0x1dDeaC7F42c4De8050F617037bfF33092DE4E59C",
+    "BSC_RPC_URLS": "https://data-seed-prebsc-1-s1.bnbchain.org:8545,https://bsc-testnet-rpc.publicnode.com",
+    "LIGHTWALLETD_URL": "https://zcash-testnet.chainsafe.dev",
+    "EXPLORER_URL": "https://api.testnet.cipherscan.app",
+    "ALLOWED_ORIGINS": "https://zatgate.pages.dev",
+    "CONFIRMATIONS": "1",
+    "DAILY_LIMIT": "50"
+  }
+}

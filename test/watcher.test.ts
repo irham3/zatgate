@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ShieldedNote, ShieldedTransaction } from '@ledgerhq/zcash-utils';
 import { buildMemo, parseMemo } from '../shared/memo.ts';
-import { paymentsIn } from '../watcher/payments.ts';
+import { incomingNotes, paymentsIn } from '../watcher/payments.ts';
 
 const recipient = '0x52908400098527886E0F7030069857D2E4169EE7';
 const memo = buildMemo({ itemId: 1, recipient, nonce: '00112233445566aa' });
@@ -36,7 +36,7 @@ test('only incoming notes with an order memo count as payment', () => {
     ironwoodNotes: [note('incoming', 40_000), note('outgoing', 5), note('incoming', 5, 'hello')],
   };
   assert.deepEqual(
-    paymentsIn(tx).map((payment) => [payment.recipient, payment.paidZat]),
+    paymentsIn(tx.txid, incomingNotes(tx)).map((payment) => [payment.recipient, payment.paidZat]),
     [[recipient, 100_000n]],
   );
 });
