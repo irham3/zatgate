@@ -14,7 +14,7 @@ Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs 
   <a href="https://docs.zknoir.com/"><img alt="" src="web/public/brand/partners/noir-wallet-icon.png" height="22"> Uses the Noir Wallet adapter</a>
 </p>
 
-[Live page](https://zatgate.vercel.app) (preview mode) · Demo video: recorded, not uploaded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
+[Live page](https://zatgate.pages.dev) (preview mode) · Demo video: recorded, not uploaded yet · [Threat model](THREAT-MODEL.md) · [Security](SECURITY.md)
 
 ![A canal lock. The merchant keeps the ZEC on the Zcash side, the boat leaves on the BNB Chain side with a day pass, and a table shows that outsiders see neither the payer nor the amount](docs/hero.png)
 
@@ -44,7 +44,7 @@ npm run prove:live-run
 
 ## Try it
 
-Open https://zatgate.vercel.app and press "Watch a payment" to follow one order from Zcash to BNB Chain. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Switch between You, Merchant and Outsiders to see who can read each line.
+Open https://zatgate.pages.dev and press "Watch a payment" to follow one order from Zcash to BNB Chain. Then open the checkout, press "Use an example" next to the address field and "Preview the order". Switch between You, Merchant and Outsiders to see who can read each line.
 
 ![The checkout after an order is written, with the private Zcash lines beside the public BNB Chain lines](docs/checkout.png)
 
@@ -59,7 +59,7 @@ Track: Shielded Labs × NoirWallet (ZEC), BNB Chain Privacy Hackathon. "Met" mea
 | One verifiable end-to-end ZEC flow | [watcher](watcher/main.ts), [contracts](contracts/src/ZecPayable.sol) | Met on 26 December 2026: [one payment, one pass](#the-live-testnet-run) |
 | Meaningful connection to BNB Chain | [`ZecPayable`](contracts/src/ZecPayable.sol) lets any BSC contract accept shielded ZEC | Met: [contract](https://testnet.bscscan.com/address/0x1dDeaC7F42c4De8050F617037bfF33092DE4E59C) on BSC testnet, and `npm run prove:local` |
 | Noir Wallet Zcash adapter (encouraged) | [web/src/zcash.ts](web/src/zcash.ts) | Built, tried with a stand-in wallet, not with the extension. The live run used another wallet |
-| Demo or run instructions | [Live page](https://zatgate.vercel.app), [Run it](#run-it) | Met. The public checkout is in preview mode |
+| Demo or run instructions | [Live page](https://zatgate.pages.dev), [Run it](#run-it) | Met. The public checkout is in preview mode |
 | GitHub repo with setup | This README | Met |
 | Transaction hashes as evidence | [Submission sheet](docs/submission.md#evidence) | Met: a Zcash transaction and the BSC transaction it caused |
 | Problem, ZEC use case, value to BNB Chain | [The problem](#the-problem), [Who it is for](#who-it-is-for) | Met |
