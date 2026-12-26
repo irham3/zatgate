@@ -12,6 +12,7 @@ import {
   type Address,
   type Hex,
   type TransactionReceipt,
+  type TransactionSerialized,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { passAbi } from '../shared/abi.ts';
@@ -24,11 +25,16 @@ export type Outcome =
   | { state: 'short'; price: bigint }
   | { state: 'rejected'; reason: string };
 
-/** Remembers which transaction was sent for a payment, so a retry never pays gas for it twice. */
+export interface SignedTransaction {
+  raw: TransactionSerialized;
+  nonce: number;
+}
+
+/** Remembers the transaction signed for a payment. A retry sends the same one, so at most one can cost gas. */
 export interface Journal {
-  get: (paymentId: Hex) => Promise<Hex | undefined>;
+  get: (paymentId: Hex) => Promise<SignedTransaction | undefined>;
   /** Called before the transaction is sent. When it fails, nothing is sent. */
-  set: (paymentId: Hex, bscTx: Hex) => Promise<void>;
+  set: (paymentId: Hex, signed: SignedTransaction) => Promise<void>;
 }
 
 export interface SettlerOptions {
@@ -43,11 +49,11 @@ export interface SettlerOptions {
 const SETTLE_GAS_LIMIT = 300_000n;
 
 function memoryJournal(): Journal {
-  const sent = new Map<Hex, Hex>();
+  const sent = new Map<Hex, SignedTransaction>();
   return {
     get: (paymentId) => Promise.resolve(sent.get(paymentId)),
-    set: (paymentId, bscTx) => {
-      sent.set(paymentId, bscTx);
+    set: (paymentId, signed) => {
+      sent.set(paymentId, signed);
       return Promise.resolve();
     },
   };
@@ -76,20 +82,29 @@ export function createSettler({ rpcUrls, contract, attesterKey, journal = memory
     return { state: 'rejected', reason: `settle reverted in ${transactionHash}` };
   }
 
-  /** What became of a transaction sent earlier, or null when the chain has lost it. */
-  async function resume(bscTx: Hex, paymentId: Hex): Promise<Outcome | null> {
+  async function send({ raw }: SignedTransaction, paymentId: Hex): Promise<Outcome> {
+    const hash = await writer.sendRawTransaction({ serializedTransaction: raw });
+    return outcomeOf(await reader.waitForTransactionReceipt({ hash }), paymentId);
+  }
+
+  /** Finishes a transaction signed earlier. Returns null when another one used its nonce, so it can never be mined. */
+  async function resume(signed: SignedTransaction, paymentId: Hex): Promise<Outcome | null> {
+    const hash = keccak256(signed.raw);
+    // Read before the receipt: a transaction mined in between is then found below.
+    const used = await reader.getTransactionCount({ address: account.address, blockTag: 'latest' });
     try {
-      return await outcomeOf(await reader.getTransactionReceipt({ hash: bscTx }), paymentId);
+      return await outcomeOf(await reader.getTransactionReceipt({ hash }), paymentId);
     } catch (error) {
       if (!(error instanceof TransactionReceiptNotFoundError)) throw error;
     }
+    if (used > signed.nonce) return null;
     try {
-      await reader.getTransaction({ hash: bscTx });
+      await reader.getTransaction({ hash });
     } catch (error) {
-      if (error instanceof TransactionNotFoundError) return null;
+      if (error instanceof TransactionNotFoundError) return send(signed, paymentId);
       throw error;
     }
-    throw new Error(`${bscTx} is not mined yet`);
+    throw new Error(`${hash} is not mined yet`);
   }
 
   return {
@@ -119,11 +134,12 @@ export function createSettler({ rpcUrls, contract, attesterKey, journal = memory
         return { state: 'rejected', reason: revert.shortMessage };
       }
       const request = await writer.prepareTransactionRequest({ to: contract, data: encodeFunctionData(call), gas: SETTLE_GAS_LIMIT });
-      const serializedTransaction = await writer.signTransaction(request);
-      // Signed first: the hash is on record even when the answer to sending it gets lost.
-      await journal.set(paymentId, keccak256(serializedTransaction));
-      const hash = await writer.sendRawTransaction({ serializedTransaction });
-      return outcomeOf(await reader.waitForTransactionReceipt({ hash }), paymentId);
+      const cost = SETTLE_GAS_LIMIT * (request.maxFeePerGas ?? request.gasPrice ?? 0n);
+      if ((await reader.getBalance({ address: account.address })) < cost) throw new Error('The watcher has too little tBNB for gas');
+      const signed = { raw: await writer.signTransaction(request), nonce: request.nonce };
+      // On record before it is sent, because the answer to sending it can get lost.
+      await journal.set(paymentId, signed);
+      return send(signed, paymentId);
     },
   };
 }

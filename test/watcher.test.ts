@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ShieldedNote, ShieldedTransaction } from '@ledgerhq/zcash-utils';
 import { createLimiter, visitorKey } from '../hosted/limits.ts';
+import { fetchMined, parseRawTransaction } from '../hosted/zcash.ts';
 import { buildMemo, parseMemo } from '../shared/memo.ts';
 import { incomingNotes, paymentsIn } from '../watcher/payments.ts';
 
@@ -49,4 +50,14 @@ test('the addresses of one IPv6 network share one allowance', () => {
   assert.notEqual(visitorKey('192.0.2.1'), visitorKey('192.0.2.2'));
   const allow = createLimiter({ perVisitor: 1, total: 9, windowMs: 1000 });
   assert.deepEqual([allow('2001:db8::1', 0), allow('2001:db8::2', 0), allow('2001:db8::2', 1000)], [true, false, true]);
+});
+
+test('an unmined transaction never looks mined', async (t) => {
+  assert.equal(parseRawTransaction(Uint8Array.of(10, 1, 7, 16, 0))?.height, 0);
+  assert.equal(parseRawTransaction(Uint8Array.of(10, 1, 7, 16, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1))?.height, 0);
+  const answers = [{ blockHeight: null }, { blockHeight: 0 }, { blockHeight: '5' }];
+  t.mock.method(globalThis, 'fetch', () => Promise.resolve(Response.json({ isCanonical: true, confirmations: 3, ...answers.shift() })));
+  assert.equal(await fetchMined('https://explorer.example', 'ab'), null);
+  assert.equal(await fetchMined('https://explorer.example', 'ab'), null);
+  assert.deepEqual(await fetchMined('https://explorer.example', 'ab'), { height: 5, confirmations: 3 });
 });

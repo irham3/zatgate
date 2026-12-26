@@ -1,9 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import { getAddress, isHex, parseEther, type Hex } from 'viem';
+import { getAddress, isHex, parseEther } from 'viem';
 import { orderRef } from '../shared/memo.ts';
 import type { PaymentReport, PaymentState, TillStatus } from '../shared/till.ts';
 import { paymentsIn, type Note, type Payment } from '../watcher/payments.ts';
-import { createSettler, type Journal } from '../watcher/settle.ts';
+import { createSettler, type Journal, type SignedTransaction } from '../watcher/settle.ts';
 import { createLimiter } from './limits.ts';
 import { initSync, merchantAddress, read } from './reader/pkg/zec_reader.js';
 import readerModule from './reader/pkg/zec_reader_bg.wasm';
@@ -26,12 +26,15 @@ export interface Env {
 interface Waiting extends PaymentReport {
   since: number;
   next: number;
-  /** False while neither Zcash source knows the transaction. */
+  /** True once the transaction was decrypted and really carries this order. */
   seen: boolean;
 }
 
-/** 'unseen' stays inside: the buyer is told 'waiting', because a fresh transaction takes a moment to spread. */
-type Result = PaymentState | { state: 'unseen' };
+/**
+ * Two states stay inside, and the buyer is told 'waiting' for both. 'unseen': no Zcash source knows the
+ * transaction yet. 'failed': a server did not answer, which says nothing about the transaction.
+ */
+type Result = PaymentState | { state: 'unseen' } | { state: 'failed' };
 
 interface Keys {
   viewingKey: string;
@@ -49,6 +52,8 @@ const RETRIES_PER_ALARM = 5;
 const MIN_BALANCE = parseEther('0.0001');
 const WAITING = 'waiting ';
 const SENT = 'sent ';
+/** Picks the current rules for a transaction that has no block yet. Its own bytes name the branch it was made for. */
+const RECENT_HEIGHT = 4_785_148;
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -74,10 +79,13 @@ export class Till extends DurableObject<Env> {
     if (!this.allow(visitor)) return { state: 'limit' };
     const key = `${WAITING}${txid} ${orderRef(memo)}`;
     const result = await this.tryPayment({ txid, memo });
-    if (result.state === 'waiting' || result.state === 'limit' || result.state === 'unseen') {
-      await this.remember(key, { txid, memo }, result.state !== 'unseen', visitor);
-    } else await this.ctx.storage.delete(key);
-    return result.state === 'unseen' ? { state: 'waiting' } : result;
+    if (result.state === 'unseen' || result.state === 'failed') {
+      await this.remember(key, { txid, memo }, false, visitor);
+      return { state: 'waiting' };
+    }
+    if (result.state === 'waiting' || result.state === 'limit') await this.remember(key, { txid, memo }, true, visitor);
+    else await this.ctx.storage.delete(key);
+    return result;
   }
 
   /** Finishes payments whose buyer has closed the page. */
@@ -88,9 +96,10 @@ export class Till extends DurableObject<Env> {
     for (const [key, entry] of due) {
       const { state } = await this.tryPayment(entry);
       const age = now - entry.since;
-      const seen = entry.seen || state !== 'unseen';
-      const open = state === 'waiting' || state === 'unseen';
-      const again = (open && age < (seen ? GIVE_UP_MS : GIVE_UP_UNSEEN_MS)) || state === 'limit';
+      const seen = entry.seen || state === 'waiting' || state === 'limit';
+      const open = state === 'waiting' || state === 'unseen' || state === 'failed';
+      const patience = state === 'unseen' && !seen ? GIVE_UP_UNSEEN_MS : GIVE_UP_MS;
+      const again = (open && age < patience) || state === 'limit';
       if (again) await this.ctx.storage.put(key, { ...entry, seen, next: now + Math.max(MINUTE, age / 4) });
       else await this.ctx.storage.delete(key);
     }
@@ -133,21 +142,24 @@ export class Till extends DurableObject<Env> {
     } catch (error) {
       // Every failure here can pass: a server is down, or gas has run out. The alarm tries again.
       console.error('payment check failed:', message(error));
-      return { state: 'waiting' };
+      return { state: 'failed' };
     }
   }
 
   /** The caller must know the memo. Otherwise anyone could ask which Zcash transactions paid this merchant. */
-  private async findPayment({ txid, memo }: PaymentReport): Promise<Payment | 'waiting' | 'unseen' | 'unmatched'> {
+  private async findPayment({ txid, memo }: PaymentReport): Promise<Payment | 'waiting' | 'unseen' | 'failed' | 'unmatched'> {
     const keys = this.open();
-    if (!keys) return 'waiting';
+    if (!keys) return 'failed';
     const [raw, mined] = await Promise.all([fetchTransaction(this.env.LIGHTWALLETD_URL, txid), fetchMined(this.env.EXPLORER_URL, txid)]);
-    if (!raw && !mined) return 'unseen';
-    if (!raw || !mined || raw.height !== mined.height || mined.confirmations < Number(this.env.CONFIRMATIONS)) return 'waiting';
-    const found = JSON.parse(read(keys.viewingKey, raw.bytes, raw.height)) as { txid: string; notes: { zat: string; memo: string }[] };
+    if (!raw) return 'unseen';
+    const found = JSON.parse(read(keys.viewingKey, raw.bytes, raw.height || RECENT_HEIGHT)) as { txid: string; notes: { zat: string; memo: string }[] };
     if (found.txid !== txid) throw new Error('the Zcash server returned another transaction');
     const notes = found.notes.map((note): Note => ({ memo: note.memo, zat: BigInt(note.zat) }));
-    return paymentsIn(txid, notes).find((payment) => payment.orderRef === orderRef(memo)) ?? 'unmatched';
+    const payment = paymentsIn(txid, notes).find((candidate) => candidate.orderRef === orderRef(memo));
+    if (!payment) return 'unmatched';
+    // Both sources must name the same block. An unmined transaction has height 0 and must never pass.
+    const confirmed = raw.height > 0 && raw.height === mined?.height && mined.confirmations >= Number(this.env.CONFIRMATIONS);
+    return confirmed ? payment : 'waiting';
   }
 
   private async settle(payment: Payment): Promise<PaymentState> {
@@ -190,12 +202,14 @@ export class Till extends DurableObject<Env> {
     return Number(this.env.DAILY_LIMIT) - (used?.day === today() ? used.count : 0);
   }
 
-  /** Survives a restart. Every transaction counts against the day as it is sent, also when it fails later. */
+  /** Survives a restart. A payment counts against the day once, before its transaction is sent. */
   private readonly journal: Journal = {
-    get: (paymentId) => this.ctx.storage.get<Hex>(`${SENT}${paymentId}`),
-    set: async (paymentId, bscTx) => {
-      const count = Number(this.env.DAILY_LIMIT) - (await this.settlementsLeft()) + 1;
-      await this.ctx.storage.put({ [`${SENT}${paymentId}`]: bscTx, settlements: { day: today(), count } });
+    get: (paymentId) => this.ctx.storage.get<SignedTransaction>(`${SENT}${paymentId}`),
+    set: async (paymentId, signed) => {
+      const key = `${SENT}${paymentId}`;
+      const counted = (await this.ctx.storage.get(key)) !== undefined;
+      const count = Number(this.env.DAILY_LIMIT) - (await this.settlementsLeft()) + (counted ? 0 : 1);
+      await this.ctx.storage.put({ [key]: signed, settlements: { day: today(), count } });
     },
   };
 }

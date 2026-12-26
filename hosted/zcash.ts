@@ -72,8 +72,9 @@ export async function fetchMined(explorer: string, txid: string): Promise<Mined 
   const response = await fetch(`${explorer}/api/tx/${txid}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`The Zcash explorer answered ${response.status}`);
-  const { blockHeight, confirmations, isCanonical } = await response.json<Record<string, unknown>>();
+  const { blockHeight, confirmations, isCanonical } = (await response.json()) as Record<string, unknown>;
+  // The explorer sends the height as text, and null while there is none. Number(null) is 0.
   const height = Number(blockHeight);
-  if (isCanonical !== true || !Number.isInteger(height) || typeof confirmations !== 'number') return null;
+  if (isCanonical !== true || !Number.isInteger(height) || height <= 0 || typeof confirmations !== 'number') return null;
   return { height, confirmations };
 }

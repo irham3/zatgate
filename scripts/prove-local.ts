@@ -162,6 +162,24 @@ try {
   assert.equal((await settler.settle(trap)).state, 'rejected');
   assert.equal(await sentSoFar(), before + 1);
   console.log('ok: a payment that reverts when mined costs gas once, however often it is retried');
+
+  await node.setCode({ address: hostile, bytecode: '0x' });
+  await node.setAutomine(false);
+  const dropped = paidBy('e3', '00000000000000e3');
+  const waiting = settler.settle(dropped);
+  for (let i = 0; i < 50 && (await sentSoFar()) === before + 1; i++) await sleep(100);
+  const { transactions } = await chain.getBlock({ blockTag: 'pending' });
+  const [lost] = transactions;
+  assert(lost);
+  await node.dropTransaction({ hash: lost });
+  const resent = settler.settle(dropped);
+  for (let i = 0; i < 50 && (await sentSoFar()) === before + 1; i++) await sleep(100);
+  await node.mine({ blocks: 1 });
+  await node.setAutomine(true);
+  const outcomes = await Promise.all([waiting, resent]);
+  assert.deepEqual(outcomes, [{ state: 'settled', bscTx: lost }, { state: 'settled', bscTx: lost }]);
+  assert.equal(await sentSoFar(), before + 2);
+  console.log('ok: a transaction the node lost is sent again as it was signed');
 } finally {
   anvil.kill();
   rmSync(workdir, { recursive: true, force: true });
