@@ -225,7 +225,7 @@ function start(): void {
     void loadPrices(config).then(() => priceAction(action));
     return;
   }
-  notice('The pass contract is not on BSC testnet yet, so nothing can be paid. You can still write an order and see who could read each line.', 'Preview mode.');
+  notice('The payment watcher runs only for tests, so this page takes no payment. You can still write an order and see who could read each line.', 'Preview mode.');
   renderItems(ITEMS.map((item) => ({ item, zat: item.plannedZat })));
   priceAction(action);
 }
