@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { ShieldedTransaction } from '@ledgerhq/zcash-utils';
-import { createPublicClient, createTestClient, http, isAddress, parseAbi, toFunctionSelector, toHex } from 'viem';
+import { createPublicClient, createTestClient, createWalletClient, http, isAddress, parseAbi, toFunctionSelector, toHex } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
 import { bscTestnet } from '../shared/chain.ts';
 import { buildMemo, orderRef } from '../shared/memo.ts';
@@ -180,7 +180,24 @@ try {
   assert.deepEqual(outcomes, [{ state: 'settled', bscTx: lost }, { state: 'settled', bscTx: lost }]);
   assert.equal(await sentSoFar(), before + 2);
   console.log('ok: a transaction the node lost is sent again as it was signed');
+
+  await node.setAutomine(false);
+  const beaten = paidBy('e4', '00000000000000e4');
+  const slow = settler.settle(beaten);
+  for (let i = 0; i < 50 && (await sentSoFar()) === before + 2; i++) await sleep(100);
+  const rival = createWalletClient({ account: attester, chain: bscTestnet, transport: http(RPC) });
+  await rival.sendTransaction({ to: attester.address, value: 0n, nonce: before + 2, gasPrice: 50_000_000_000n });
+  await node.mine({ blocks: 1 });
+  await node.setAutomine(true);
+  const early = await Promise.race([slow.then(({ state }) => state), sleep(6000, 'no answer')]);
+  assert.equal(early, 'no answer');
+  assert.equal((await settler.settle(beaten)).state, 'settled');
+  assert.equal(await sentSoFar(), before + 4);
+  slow.catch(() => undefined);
+  console.log('ok: another transaction with the same nonce does not count as the settlement');
 } finally {
   anvil.kill();
   rmSync(workdir, { recursive: true, force: true });
 }
+// One call above still waits for a transaction that will never come.
+process.exit();

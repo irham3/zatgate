@@ -47,6 +47,8 @@ export interface SettlerOptions {
 
 // Bounds what a recipient contract's receive hook can cost the merchant.
 const SETTLE_GAS_LIMIT = 300_000n;
+// BSC mines within seconds. A longer wait would hold up every other payment.
+const RECEIPT_WAIT_MS = 45_000;
 
 function memoryJournal(): Journal {
   const sent = new Map<Hex, SignedTransaction>();
@@ -84,7 +86,8 @@ export function createSettler({ rpcUrls, contract, attesterKey, journal = memory
 
   async function send({ raw }: SignedTransaction, paymentId: Hex): Promise<Outcome> {
     const hash = await writer.sendRawTransaction({ serializedTransaction: raw });
-    return outcomeOf(await reader.waitForTransactionReceipt({ hash }), paymentId);
+    // Another payment's transaction with the same nonce must not answer for this one. The next try finds the nonce used.
+    return outcomeOf(await reader.waitForTransactionReceipt({ hash, checkReplacement: false, timeout: RECEIPT_WAIT_MS }), paymentId);
   }
 
   /** Finishes a transaction signed earlier. Returns null when another one used its nonce, so it can never be mined. */

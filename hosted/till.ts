@@ -136,13 +136,16 @@ export class Till extends DurableObject<Env> {
   }
 
   private async tryPayment(report: PaymentReport): Promise<Result> {
+    // Every failure here can pass: a server is down, or gas has run out. The alarm tries again.
+    let verified = false;
     try {
       const payment = await this.findPayment(report);
-      return typeof payment === 'string' ? { state: payment } : await this.inTurn(() => this.settle(payment));
+      if (typeof payment === 'string') return { state: payment };
+      verified = true;
+      return await this.inTurn(() => this.settle(payment));
     } catch (error) {
-      // Every failure here can pass: a server is down, or gas has run out. The alarm tries again.
       console.error('payment check failed:', message(error));
-      return { state: 'failed' };
+      return { state: verified ? 'waiting' : 'failed' };
     }
   }
 
