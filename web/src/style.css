@@ -1139,16 +1139,6 @@ footer {
 #items {
   font-size: 14px;
 }
-.notice {
-  padding: 10px 0 13px;
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--soft);
-}
-.notice .btn {
-  margin-top: 8px;
-  width: 100%;
-}
 .slip h2 {
   font-size: 14px;
   letter-spacing: 0;

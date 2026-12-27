@@ -1,0 +1,143 @@
+/* The checkout is a place to work, so it stands on plain ground: the order on the right, its scene in a frame. */
+.counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 404px;
+  grid-template-areas:
+    "head form"
+    "scene form"
+    "scene slip";
+  grid-template-rows: auto auto 1fr;
+  gap: 20px 40px;
+  padding: clamp(18px, 4.4vh, 44px) max(24px, calc(50vw - 580px)) clamp(28px, 5vh, 56px);
+}
+.counter-head {
+  grid-area: head;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.counter h1 {
+  font-size: clamp(30px, 3.7vw, 46px);
+  line-height: 1.04;
+}
+.counter-head > p {
+  max-width: 33em;
+  color: var(--soft);
+}
+.counter .checkout {
+  grid-area: form;
+  align-self: start;
+  padding-bottom: 16px;
+}
+.counter .slip {
+  grid-area: slip;
+  align-self: start;
+}
+.counter .gap {
+  grid-area: scene;
+  order: 0;
+  min-height: 340px;
+  border-radius: 9px;
+  background: #b9bab6;
+  overflow: hidden;
+}
+.counter .plate {
+  bottom: 16px;
+}
+.counter #hero-film {
+  left: 50%;
+  bottom: auto;
+  top: 50%;
+  width: max(128%, 860px);
+  translate: -50% -56%;
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #dfe3e0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.notice p {
+  flex: 1 1 100%;
+}
+.notice .btn {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.slip-state a {
+  justify-self: start;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.notice[data-open] {
+  background: #cfe3df;
+}
+@media (max-width: 980px) and (min-width: 700px) {
+  .counter {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 24px;
+  }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .counter {
+    padding-top: 14px;
+  }
+  .counter-head {
+    gap: 8px;
+  }
+  .counter h1 {
+    font-size: 27px;
+  }
+  .counter-head > p {
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+  .notice {
+    font-size: 14px;
+  }
+}
+@media (max-width: 699px) {
+  .counter {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 18px 28px;
+  }
+  .counter > * {
+    min-width: 0;
+  }
+  .counter-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .counter .gap {
+    height: 236px;
+    min-height: 0;
+    margin: 0;
+  }
+  .counter #hero-film {
+    top: 47%;
+    width: 282vw;
+    translate: -50% -60%;
+  }
+  .counter .opt,
+  .counter .field input {
+    height: 46px;
+  }
+  .counter .field input {
+    font-size: 16px;
+  }
+  .counter .link,
+  .other dd button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
