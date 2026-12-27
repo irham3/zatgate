@@ -664,3 +664,8 @@
     height: 50px;
   }
 }
+@media (max-width: 699px) {
+  .hero .gap {
+    height: 196px;
+  }
+}
