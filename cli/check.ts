@@ -4,7 +4,7 @@ import { createPublicClient, http } from 'viem';
 import { passAbi } from '../shared/abi.ts';
 import { bscTestnet } from '../shared/chain.ts';
 import { orderRef, parseMemo, paymentId } from '../shared/memo.ts';
-import { incomingNotes, paymentsIn } from '../watcher/payments.ts';
+import { incomingNotes, paymentsIn, readAll } from '../watcher/payments.ts';
 
 /** Strangers sent these to the wallet of the public BIP-39 test phrase, so anyone can repeat this. */
 const STRANGERS = new Map([
@@ -13,6 +13,9 @@ const STRANGERS = new Map([
   ['9b466dc2bba75fcbe94a37851665566d9d35edb34bc745ef4f184ac3e63fab75', 1_000_000n],
   ['3767a3afbc82293dd3850841ce039ea57de5dd609780e7a620599d71616874e9', 25_950_000n],
 ]);
+
+/** The blocks that hold them. */
+const [FIRST, LAST] = [4_748_101, 4_748_167];
 
 /** Our own payment of 26 December 2026. A memo is private in normal use; this one is published so both hashes can be recomputed. */
 const LIVE = {
@@ -27,12 +30,12 @@ async function readZcash(): Promise<void> {
   const stream = await startSync({
     grpcUrl: process.env.ZEC_GRPC_URL ?? 'https://testnet.zec.rocks:443',
     viewingKey: testDeriveKeys(`${'abandon '.repeat(11)}about`, 0, 'testnet').ufvk,
-    startHeight: 4_748_101,
-    endHeight: 4_748_167,
+    startHeight: FIRST,
+    endHeight: LAST,
     network: 'testnet',
   });
   const found = new Map<string, bigint>();
-  for (let tx = await stream.next(); tx; tx = await stream.next()) {
+  for await (const tx of readAll(stream, LAST - FIRST + 1)) {
     const incoming = incomingNotes(tx);
     if (!incoming.length) continue;
     found.set(tx.txid, incoming.reduce((sum, { zat }) => sum + zat, 0n));

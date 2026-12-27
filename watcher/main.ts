@@ -2,7 +2,7 @@ import { appendFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { getChainTip, startSync } from '@ledgerhq/zcash-utils';
 import { loadConfig } from './config.ts';
-import { incomingNotes, paymentsIn, type Payment } from './payments.ts';
+import { incomingNotes, paymentsIn, readAll, type Payment } from './payments.ts';
 import { createSettler } from './settle.ts';
 
 const config = loadConfig();
@@ -35,7 +35,7 @@ async function scan(from: number, to: number): Promise<boolean> {
     network: 'testnet',
   });
   let complete = true;
-  for (let tx = await stream.next(); tx; tx = await stream.next()) {
+  for await (const tx of readAll(stream, to - from + 1)) {
     for (const payment of paymentsIn(tx.txid, incomingNotes(tx))) {
       try {
         await settle(payment);
@@ -60,6 +60,7 @@ for (;;) {
   try {
     const to = (await getChainTip(config.grpcUrl)) - config.confirmations + 1;
     if (to >= next && (await scan(next, to))) next = to + 1;
+    else if (next === config.startHeight && to < next) console.warn(`waiting: ZEC_START_HEIGHT is ${next}, and the newest block is ${to}`);
   } catch (error) {
     console.error('scan failed:', error instanceof Error ? error.message : error);
   }
