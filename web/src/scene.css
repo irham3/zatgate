@@ -696,3 +696,15 @@
     min-height: 44px;
   }
 }
+.build-l > .after {
+  margin: 22px 0 0;
+  font-size: 15.5px;
+}
+.build-l > .cmd {
+  margin: 8px 0 26px;
+  max-width: 100%;
+}
+.build-l .cmd code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -14,8 +14,8 @@ interface Example {
 const example = (file: string, outcome: string, source: string): Example => ({ file, outcome, code: source.replace(/^\/\/ SPDX.*\n/, '').replace('../ZecPayable.sol', 'zatgate/ZecPayable.sol').trim() });
 
 const EXAMPLES: Record<string, Example> = {
-  pass: example('PassShop.sol', 'The buyer gets an NFT pass. It also needs OpenZeppelin.', passShop),
-  member: example('Membership.sol', 'Each payment adds 30 days. It also needs OpenZeppelin.', membership),
+  pass: example('PassShop.sol', 'The buyer gets an NFT pass. It also needs OpenZeppelin, step 2 of the Quickstart.', passShop),
+  member: example('Membership.sol', 'Each payment adds 30 days. It also needs OpenZeppelin, step 2 of the Quickstart.', membership),
   credit: example('StoreCredit.sol', 'The balance grows by the listed price, in zatoshi.', storeCredit),
 };
 

@@ -206,6 +206,8 @@ function writeOrder(): void {
   if (!till) {
     status('Order written', 'This is a preview, and nothing was sent');
     el('next').hidden = false;
+    // On a phone the answer is below the fold.
+    el('slip').scrollIntoView({ block: 'nearest', behavior: lenis ? 'smooth' : 'auto' });
     return;
   }
   if (!saveOrder(written)) say(el('notice-text'), 'This browser does not keep data, so leave this page open until the pass arrives.');

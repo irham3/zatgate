@@ -94,6 +94,8 @@
 
 <section class="build" id="build" aria-labelledby="build-h">
   <div class="build-l"><h2 id="build-h">Add ZEC to a contract you write</h2><p>Inherit <code>ZecPayable</code> and choose what a payment unlocks.</p>
+    <p class="after">After the install, show Foundry where it is:</p>
+    <div class="cmd"><code id="cmd-map">echo 'zatgate/=node_modules/zatgate/contracts/' &gt;&gt; remappings.txt</code><button type="button" data-copy="cmd-map"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the remapping command</span></button></div>
     <fieldset class="uses" id="uses"><legend>When the ZEC is in</legend>
       <label><input type="radio" name="use" value="pass" checked><span>Mint a pass</span></label><label><input type="radio" name="use" value="member"><span>Add 30 days of membership</span></label><label><input type="radio" name="use" value="credit"><span>Add store credit</span></label></fieldset>
     <a class="btn white" href="/docs.html#quickstart">Follow the Quickstart</a></div>
@@ -102,7 +104,7 @@
 
 <section class="service" id="watcher" aria-labelledby="service-h">
   <div class="service-l"><h2 id="service-h">Run the watcher</h2>
-    <p>It settles each payment on your contract while it runs. It holds a Zcash viewing key, so it can read payments and can't spend your ZEC. Gas needs a little free tBNB.</p>
+    <p>It settles each payment on your contract while it runs. You give it the viewing key of a Zcash testnet wallet, so it can read payments and can't spend your ZEC. Gas needs a little free tBNB.</p>
     <ol class="run"><li><span>Make its key and settings file</span><div class="cmd"><code id="cmd-init">npx zatgate init</code><button type="button" data-copy="cmd-init"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the init command</span></button></div></li>
       <li><span>Fill in <code>ZEC_UFVK</code> and <code>PASS_ADDRESS</code>, then start it</span><div class="cmd"><code id="cmd-watch">npx zatgate watch</code><button type="button" data-copy="cmd-watch"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div></li></ol></div>
   <figure class="term"><div class="bar"><b>What it prints</b></div>
@@ -111,12 +113,12 @@
 <b>settled zcash bf3c36b53a1ca5e6…8d51a805</b>
      <b>-&gt; bsc 0x705f014e5abac885…89a9d25ff</b></code></pre>
     <figcaption>Our test payment, settled on a local chain on 27 December 2026.</figcaption></figure>
-  <p class="fine">Testnet only and not audited. The contract trusts whoever runs the watcher. <a href="/docs.html#limits">Read the limits</a></p>
+  <p class="fine">It runs on testnet, so nothing here costs money. The contract trusts whoever runs the watcher. <a href="/docs.html#limits">Read the limits</a></p>
 </section>
 
 <p id="copy-status" class="sr" role="status"></p>
 </main>
 <footer><div class="foot-cta"><h2>Take your first test payment</h2><div class="foot-actions"><a class="btn white" href="/docs.html#quickstart">Follow the Quickstart</a><a class="btn quiet" href="/checkout.html">{{till-action}}</a></div></div>
-  <div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
+  <div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><a href="https://github.com/irham3/zatgate/blob/main/SECURITY.md">Security</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
 </body>
 </html>
