@@ -1,34 +1,10 @@
-import { formatUnits } from 'viem';
-import { buildMemo, orderRef } from '../../shared/memo.ts';
-import { readRecipient } from './address.ts';
-import { openBoats } from './boats.ts';
-import { ITEMS } from './config.ts';
 import { el, shorten, write } from './dom.ts';
-import { END } from './film.ts';
+import { END, openFilm } from './film.ts';
+import filmUrl from './lock-film/hero.mp4';
 import { LIVE } from './live.ts';
-import { animate, EASE, fieldError, fold, say, still } from './motion.ts';
-import { randomNonce } from './random.ts';
+import { say } from './motion.ts';
 
-const MINTED_AT = 3.25;
-
-const form = el<HTMLFormElement>('order');
-const recipient = el<HTMLInputElement>('to');
-const film = openBoats('hero-film');
-let nonce: string = LIVE.nonce;
-/** The order whose pass the first screen shows as delivered. */
-let paid: string | null = LIVE.memo;
-
-function selected(): { id: number; price: string } {
-  const id = Number(new FormData(form).get('item'));
-  const item = ITEMS.find((candidate) => candidate.id === id) ?? ITEMS[0];
-  return { id: item.id, price: formatUnits(item.plannedZat, 8) };
-}
-
-/** The memo for what the form says now, or null while the address is not usable. */
-function currentMemo(): string | null {
-  const read = readRecipient(recipient.value);
-  return 'owner' in read ? buildMemo({ itemId: selected().id, recipient: read.owner, nonce }) : null;
-}
+const REFRESH_MS = 60_000;
 
 function storyAt(t: number): string {
   if (t === 0) return 'The payment waits at the first gate';
@@ -39,99 +15,35 @@ function storyAt(t: number): string {
   return 'Pass delivered. The payer stays private';
 }
 
-const tell = (t: number): void => say(el('say'), storyAt(t));
-
-/** What BNB Chain has stored: nothing, or the pass this memo paid for. */
-function store(memo: string | null): void {
-  const live = memo === LIVE.memo;
-  const put = (id: string, text: string): void => {
-    if (write(el(id), text) && memo && !still) animate(el(id), { opacity: [0, 1], x: [-8, 0] }, { duration: 0.35, ease: EASE });
-  };
-  put('verdict', memo ? (live ? 'Pass #1 minted' : 'Pass minted') : 'No pass yet');
-  put('verdict-sub', memo ? (live ? '26 Dec 2026, BSC testnet' : 'simulated in your browser') : 'Pay to mint one');
-  put('stored-owner', memo ? shorten(memo.split(':')[2] ?? '') : 'none');
-  put('stored-ref', memo ? shorten(orderRef(memo), 10, 6) : 'none');
-  el('check').inert = !live;
-  fold(el('read-answer'), false);
-  el('mint-line').classList.toggle('on', Boolean(memo));
-}
-
-function showOrder(): void {
-  const memo = currentMemo();
-  const { price } = selected();
-  el('memo').textContent = memo ?? 'Written once the address is valid';
-  el('pay-label').textContent = `${paid && paid === memo ? 'Replay' : 'Pay'} ${price} TAZ`;
-  el('mode').textContent = `${memo === LIVE.memo ? 'This replays our testnet payment of 26 December 2026.' : 'This simulates your order in the browser.'} TAZ is test ZEC, and nothing is spent here.`;
-}
-
-async function send(memo: string): Promise<void> {
-  paid = null;
-  store(null);
-  let minted = false;
-  const arrived = await film.play(0, END, (t) => {
-    tell(t);
-    if (minted || t < MINTED_AT) return;
-    minted = true;
-    store(memo);
-  });
-  if (!arrived) return;
-  paid = memo;
-  showOrder();
-}
-
-function editOrder(): void {
-  const live = selected().id === LIVE.itemId && recipient.value.trim() === LIVE.recipient;
-  if (live) nonce = LIVE.nonce;
-  else if (nonce === LIVE.nonce) nonce = randomNonce();
-  paid = null;
-  fieldError(recipient, el('to-error'), '');
-  store(null);
-  film.choose(selected().id, 0);
-  tell(0);
-  showOrder();
-}
-
-function submitOrder(): void {
-  const read = readRecipient(recipient.value);
-  if ('problem' in read) {
-    fieldError(recipient, el('to-error'), read.problem);
-    recipient.focus();
-    return;
-  }
-  const memo = currentMemo();
-  if (memo) void send(memo);
-}
-
-/** Asks the contract itself for the pass of the live order, and prints its answer. */
+/** Asks the contract itself for the pass of the live order, and says when it answered. */
 async function readContract(): Promise<void> {
-  const button = el<HTMLButtonElement>('read');
-  const answer = el('read-answer');
-  button.disabled = true;
   try {
     const { passReader } = await import('./chain.ts');
     const found = await passReader(LIVE.contract).storedPass(LIVE.ref);
     if (!found) throw new Error('No pass is stored for this order');
     write(el('verdict'), `Pass #${found.token} minted`);
     write(el('stored-owner'), shorten(found.owner));
-    answer.textContent = `The contract answered at block ${found.block.toLocaleString('en')}.`;
+    write(el('read-at'), `Read at ${new Date().toLocaleTimeString('en-GB')}, block ${found.block.toLocaleString('en')}`);
   } catch {
-    answer.textContent = 'BSC testnet did not answer. Try again in a moment.';
-  } finally {
-    button.disabled = false;
+    write(el('read-at'), 'BSC testnet did not answer. Trying again soon');
   }
-  fold(answer, true);
 }
 
-/** The first screen: one payment, from the form through the lock to the contract. */
+function followContract(): void {
+  void readContract();
+  window.setInterval(() => {
+    if (!document.hidden) void readContract();
+  }, REFRESH_MS);
+}
+
+/** The first screen: the install command, our live payment going through the lock, and what the contract holds now. */
 export function startHero(): void {
-  form.addEventListener('input', editOrder);
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    submitOrder();
+  el('managers').addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement) say(el('manager'), event.target.value);
   });
-  el('read').addEventListener('click', () => void readContract());
-  showOrder();
-  store(LIVE.memo);
-  tell(END);
-  window.addEventListener('load', film.load, { once: true });
+  const film = openFilm(el('hero-film'), filmUrl);
+  window.addEventListener('load', () => {
+    void film.play(0, END, (t) => say(el('say'), storyAt(t)));
+    followContract();
+  }, { once: true });
 }
