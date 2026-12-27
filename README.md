@@ -21,7 +21,7 @@ There is no swap and no bridge. The order travels inside the encrypted Zcash mem
 **Add it to your contract:** in a Foundry project, with Node 22.18 or newer:
 
 ```bash
-npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+npm install https://github.com/irham3/zatgate/releases/download/v0.1.1/zatgate-0.1.1.tgz
 ```
 
 Inherit `ZecPayable` and fill in one hook:
@@ -41,6 +41,14 @@ contract MyShop is ZecPayable {
 ```
 
 The [Quickstart](https://zatgate.pages.dev/docs.html#quickstart) goes from an empty folder to a paid test order: both keys, test money, deploying, prices and `npx zatgate watch`. The release page has `SHA256SUMS` for the file.
+
+**Run only the watcher:** one file for macOS, Linux (glibc) or Windows, with nothing else to install. The script checks its SHA-256:
+
+```bash
+curl -fsSL https://zatgate.pages.dev/install.sh | sh
+```
+
+On Windows, in PowerShell: `irm https://zatgate.pages.dev/install.ps1 | iex`. Then `zatgate init` and `zatgate watch`. Apple and Microsoft have not signed the files.
 
 **Check our payment yourself:** in the folder where you installed it. It needs no key and only reads:
 

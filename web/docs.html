@@ -36,7 +36,7 @@
 <ol class="walk">
 <li><h3>Install</h3><p>Start a project, or run the last three commands in your own.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c1"><span aria-hidden="true">Copy</span><span class="sr">Copy the install commands</span></button></div><pre tabindex="0" aria-label="the install commands"><code id="c1">forge init my-shop
 cd my-shop
-npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+npm install https://github.com/irham3/zatgate/releases/download/v0.1.1/zatgate-0.1.1.tgz
 echo 'zatgate/=node_modules/zatgate/contracts/' >> remappings.txt
 printf '.env\nnode_modules/\n' >> .gitignore</code></pre></div>
 <p>The file's checksum is in <a href="https://github.com/irham3/zatgate/releases/latest">SHA256SUMS</a> next to the release.</p></li>
@@ -70,11 +70,7 @@ zcash-devtool wallet -w merchant list-addresses</code></pre></div>
 <p>The second command prints the key after <code>UFVK</code>. It starts with <code>uviewtest1</code>. The third prints the address to be paid, which starts with <code>utest1</code>.</p></li>
 <li><h3>Start the watcher</h3><p>Send the watcher's address a little tBNB: each order costs about 0.00002, and 0.00003 must be there. Put your contract in <code>PASS_ADDRESS</code> and the viewing key in <code>ZEC_UFVK</code>, both in <code>.env</code>.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c5"><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div><pre tabindex="0" aria-label="the watch command"><code id="c5">npx zatgate watch</code></pre></div>
 <p>It prints <code>watching from block …</code> and keeps running. Ctrl+C stops it, and a restart settles nothing twice.</p></li>
-<li><h3>Pay a test order</h3><p>Write an order for item 1. <code>RECIPIENT_ADDRESS</code> is the BNB Chain address that gets the membership.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c10"><span aria-hidden="true">Copy</span><span class="sr">Copy the order command</span></button></div><pre tabindex="0" aria-label="the order command"><code id="c10">node --input-type=module -e "
-import { randomBytes } from 'node:crypto';
-import { buildMemo } from 'zatgate';
-const nonce = randomBytes(8).toString('hex');
-console.log(buildMemo({ itemId: 1, recipient: 'RECIPIENT_ADDRESS', nonce }));"</code></pre></div>
+<li><h3>Pay a test order</h3><p>Write an order for item 1. <code>RECIPIENT_ADDRESS</code> is the BNB Chain address that gets the membership. The first line it prints is the memo.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c10"><span aria-hidden="true">Copy</span><span class="sr">Copy the order command</span></button></div><pre tabindex="0" aria-label="the order command"><code id="c10">npx zatgate order 1 RECIPIENT_ADDRESS</code></pre></div>
 <p>Then pay it from a second wallet, again outside your project and one command at a time. <code>MEMO</code> is the order you just wrote, and <code>MERCHANT_ADDRESS</code> is from step 5. Give the buyer's address to the <a href="https://faucet.testnet.valargroup.dev/">TAZ faucet</a> before you run <code>sync</code>.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c11"><span aria-hidden="true">Copy</span><span class="sr">Copy the payment commands</span></button></div><pre tabindex="0" aria-label="the payment commands"><code id="c11">zcash-devtool wallet -w buyer init --name buyer --identity buyer.txt --network test
 zcash-devtool wallet -w buyer list-addresses
 zcash-devtool wallet -w buyer sync
@@ -94,7 +90,7 @@ const link = paymentUri({ to: yourZcashAddress, amount: '0.001', memo });
 const receipt = orderRef(memo); // the contract gets this hash, never the memo</code></pre></div>
 <p>To know when the payment is settled, look for a <code>ZecPaid</code> event with this <code>orderRef</code>.</p></section>
 
-<section id="check"><h2>Check our payment</h2><p>This decrypts four shielded testnet payments with a public test key, then reads our own settled order from the contract. It needs no key of yours.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c7"><span aria-hidden="true">Copy</span><span class="sr">Copy the check commands</span></button></div><pre tabindex="0" aria-label="the check commands"><code id="c7">npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+<section id="check"><h2>Check our payment</h2><p>This decrypts four shielded testnet payments with a public test key, then reads our own settled order from the contract. It needs no key of yours.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c7"><span aria-hidden="true">Copy</span><span class="sr">Copy the check commands</span></button></div><pre tabindex="0" aria-label="the check commands"><code id="c7">npm install https://github.com/irham3/zatgate/releases/download/v0.1.1/zatgate-0.1.1.tgz
 npx zatgate check</code></pre></div>
 <ul>
 <li><a href="https://testnet.zecblock.com/tx/bf3c36b53a1ca5e6606344e22180d25c2310107f55a04248fface2ed8d51a805">The buyer's payment</a>: 0.001 TAZ, shielded, Zcash testnet block 4,785,148.</li>

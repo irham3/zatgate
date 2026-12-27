@@ -642,6 +642,25 @@
     font-size: 12.5px;
   }
 }
+.service .managers {
+  margin-left: -8px;
+  font-size: 15px;
+}
+.service .files {
+  margin-top: 16px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.service #cmd-system {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 980px) {
+  .term pre {
+    font-size: 12px;
+  }
+}
 .plate b {
   display: block;
   font-size: 12.5px;
@@ -657,7 +676,7 @@
   .top nav + .btn {
     margin-left: 0;
   }
-  .start .managers span {
+  .managers span {
     padding: 12px 10px;
   }
   .start .bar {
