@@ -24,8 +24,11 @@ if (!command) {
   console.log(USAGE);
   process.exitCode = ['help', '--help', '-h'].includes(name) ? 0 : 1;
 } else {
-  if (existsSync('.env')) process.loadEnvFile('.env');
+  const settings = existsSync('.env');
+  if (settings) process.loadEnvFile('.env');
   try {
+    // The settings may also come from the environment, so only a run with neither is a mistake.
+    if (name === 'watch' && !settings && !process.env.ZEC_UFVK) throw new Error(`This folder has no .env file. Run "${COMMAND} init" here first.`);
     await command();
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);

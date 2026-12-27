@@ -48,6 +48,7 @@ mv "$tmp/zatgate" "$dir/zatgate"
 echo "Installed $dir/zatgate"
 case ":$PATH:" in
   *":$dir:"*) echo "Try it: zatgate check" ;;
-  *) echo "Try it: $dir/zatgate check"
-     echo "To type only zatgate, add $dir to your PATH." ;;
+  *) echo "Your shell does not look in that folder yet. Run this, and add it to your shell's profile to keep it:"
+     echo "  export PATH=\"$dir:\$PATH\""
+     echo "Then try: zatgate check" ;;
 esac

@@ -12,6 +12,7 @@ export function order(item = '', address = ''): Promise<void> {
   // The watcher ignores a memo it cannot read, and the payment with it.
   if (!parseMemo(memo)) throw new Error('The item number must be between 1 and 999999999.');
   console.log(memo);
-  console.error("Pay the item's price to the merchant's Zcash address, shielded, with this line as the memo.");
+  console.error(`Pay the price of item ${item} to the merchant's Zcash address, shielded, with this line as the memo.
+Make sure the item has a price on the contract first. A payment for one without a price is not refunded.`);
   return Promise.resolve();
 }

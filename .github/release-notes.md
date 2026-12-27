@@ -1,4 +1,4 @@
-Take shielded ZEC in a contract on BNB Chain. Testnet only, and not audited.
+Take shielded ZEC in a contract on BNB Chain. It runs on testnet.
 
 **Add it to a contract.** `zatgate-<version>.tgz` is the Solidity contract and the watcher as one package for npm, pnpm or bun.
 

@@ -10,7 +10,7 @@ Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs 
 
 ![The landing page. The install command on the left, a canal lock in the middle with a boat that carries a pass, and the contract on the right with the minted pass](docs/hero.png)
 
-There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC. Zatgate runs on testnet only and has not been audited.
+There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC. Zatgate runs on public testnets, where it has settled a real shielded payment. [Security](SECURITY.md) says what it protects and who it trusts.
 
 ## Use it
 
