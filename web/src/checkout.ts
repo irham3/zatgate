@@ -1,9 +1,10 @@
 import './fonts.ts';
 import './style.css';
 import './scene.css';
-import { formatUnits, getAddress, isAddress, type Address } from 'viem';
+import { formatUnits, getAddress, type Address } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
 import type { TillStatus } from '../../shared/till.ts';
+import { readRecipient } from './address.ts';
 import { openBoats } from './boats.ts';
 import type { passReader } from './chain.ts';
 import { ITEMS, type Item } from './config.ts';
@@ -164,14 +165,14 @@ function askPayment(open: OpenTill, written: string, txid?: string): void {
 }
 
 function writeOrder(): void {
-  const value = recipientInput.value.trim();
-  if (!isAddress(value)) {
-    fieldError(recipientInput, el('recipient-error'), 'That is not a BNB Chain address. It starts with 0x and has 42 characters.');
+  const recipient = readRecipient(recipientInput.value);
+  if ('problem' in recipient) {
+    fieldError(recipientInput, el('recipient-error'), recipient.problem);
     recipientInput.focus();
     return;
   }
   fieldError(recipientInput, el('recipient-error'), '');
-  const owner = getAddress(value);
+  const { owner } = recipient;
   const written = buildMemo({ itemId: itemId(), recipient: owner, nonce: randomNonce() });
   showOrder(written, owner);
   if (!till) {

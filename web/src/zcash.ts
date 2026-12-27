@@ -1,3 +1,4 @@
+import { isTxid } from '../../shared/till.ts';
 import type { PaymentRequest } from '../../shared/uri.ts';
 
 /** The buyer can fix this one by installing the wallet. */
@@ -12,5 +13,9 @@ export async function payWithNoir(request: PaymentRequest): Promise<string> {
   if (!noir.shieldedAddress?.startsWith('utest1')) {
     throw new Error('Noir Wallet is on mainnet. Switch to Testnet Mode in Developer Settings, then try again.');
   }
-  return noir.signAndSendTransaction({ ...request, fundingSource: 'shielded' });
+  const answer: unknown = await noir.signAndSendTransaction({ ...request, fundingSource: 'shielded' });
+  const txid = typeof answer === 'string' ? answer.toLowerCase() : null;
+  // The money may be gone already, so the buyer must not simply press the button again.
+  if (!isTxid(txid)) throw new Error('Noir Wallet gave no transaction id. If its activity shows the payment, paste the id from there and do not pay again.');
+  return txid;
 }

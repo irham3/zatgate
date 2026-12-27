@@ -1,5 +1,6 @@
-import { formatUnits, getAddress, isAddress } from 'viem';
+import { formatUnits } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
+import { readRecipient } from './address.ts';
 import { openBoats } from './boats.ts';
 import { ITEMS } from './config.ts';
 import { el, shorten, write } from './dom.ts';
@@ -25,8 +26,8 @@ function selected(): { id: number; price: string } {
 
 /** The memo for what the form says now, or null while the address is not usable. */
 function currentMemo(): string | null {
-  const address = recipient.value.trim();
-  return isAddress(address) ? buildMemo({ itemId: selected().id, recipient: getAddress(address), nonce }) : null;
+  const read = readRecipient(recipient.value);
+  return 'owner' in read ? buildMemo({ itemId: selected().id, recipient: read.owner, nonce }) : null;
 }
 
 function storyAt(t: number): string {
@@ -91,13 +92,14 @@ function editOrder(): void {
 }
 
 function submitOrder(): void {
-  const memo = currentMemo();
-  if (!memo) {
-    fieldError(recipient, el('to-error'), 'That is not a BNB Chain address. It starts with 0x and has 42 characters.');
+  const read = readRecipient(recipient.value);
+  if ('problem' in read) {
+    fieldError(recipient, el('to-error'), read.problem);
     recipient.focus();
     return;
   }
-  void send(memo);
+  const memo = currentMemo();
+  if (memo) void send(memo);
 }
 
 /** Asks the contract itself for the pass of the live order, and prints its answer. */

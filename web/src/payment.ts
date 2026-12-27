@@ -9,7 +9,7 @@ import { NoWallet, payWithNoir } from './zcash.ts';
 const ASK_AGAIN_MS = 20_000;
 
 const ANSWERS: Record<Exclude<PaymentState['state'], 'settled'>, string> = {
-  waiting: 'Looking for the payment. One Zcash confirmation takes a minute or two, and this page keeps checking.',
+  waiting: 'Looking for the payment. One Zcash confirmation takes a minute or two, and this page keeps checking. If nothing happens within ten minutes, check the id.',
   unmatched: 'That transaction does not carry this order. Check the id, and that the memo was copied whole.',
   short: 'The payment is below the price, so no pass is minted. It is not refunded automatically.',
   rejected: 'The contract refused this order, so no pass is minted. The address may be a contract that takes no passes.',
@@ -87,7 +87,7 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
     fold(el('get-noir'), false);
     say(noirLine, 'Approve the payment in Noir Wallet. Building the private proof can take a minute.');
     try {
-      const id = (await payWithNoir(order)).toLowerCase();
+      const id = await payWithNoir(order);
       if (request !== order) return;
       txid.value = id;
       report(id, noirLine);
