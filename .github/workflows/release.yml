@@ -23,11 +23,13 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
       - run: npm ci
@@ -73,34 +75,54 @@ jobs:
           if "$bin" watch > said 2>&1; then exit 1; fi
           grep 'ZEC_UFVK is empty' said
           "$bin" check || "$bin" check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.name }}
           path: |
             files/*.tar.gz
             files/*.zip
-  draft:
+  collect:
     needs: file
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - run: npm ci
       - run: npm run pack:release
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: files
           merge-multiple: true
       - run: |
           cp release/*.tgz files/
+          cp .github/release-notes.md notes.md
+          node -p "'v' + require('./package.json').version" > version
           cd files && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
-      - if: github.event_name == 'workflow_dispatch'
-        env:
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: |
+            files
+            notes.md
+            version
+  # The only job that may write. It runs no code from the repository or its dependencies.
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+      - env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          version="v$(node -p "require('./package.json').version")"
-          gh release create "$version" files/* --draft --target "$GITHUB_SHA" --title "Zatgate ${version#v}" --notes-file .github/release-notes.md
+          version="$(cat version)"
+          gh release create "$version" files/* --draft --target "$GITHUB_SHA" --title "Zatgate ${version#v}" --notes-file notes.md
