@@ -25,9 +25,15 @@ function positive(name: string, fallback?: number): number {
   return value;
 }
 
+function viewingKey(name: string): string {
+  const value = required(name);
+  if (!value.startsWith('uviewtest1')) throw new Error(`${name} must be a Zcash testnet viewing key. It starts with uviewtest1`);
+  return value;
+}
+
 export function loadConfig() {
   return {
-    viewingKey: required('ZEC_UFVK'),
+    viewingKey: viewingKey('ZEC_UFVK'),
     startHeight: positive('ZEC_START_HEIGHT'),
     grpcUrl: process.env.ZEC_GRPC_URL ?? 'https://testnet.zec.rocks:443',
     contract: address('PASS_ADDRESS'),
