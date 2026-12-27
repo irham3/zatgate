@@ -3,8 +3,16 @@ import deployment from './shared/deployment.json' with { type: 'json' };
 
 /** What the checkout does today. It sells passes only once the hosted watcher has an address. */
 const TILL: Record<string, string> = deployment.watcher
-  ? { action: 'Buy a test pass', title: 'Buy a pass with <br>private ZEC', lead: 'You pay on Zcash. The pass arrives on BNB Chain, at any address you pick.' }
-  : { action: 'Preview a test pass', title: 'Preview a pass <br>paid in private ZEC', lead: 'Pick a pass and an address. See the order a buyer sends, and who can read it.' };
+  ? {
+      action: 'Buy a test pass',
+      title: 'Buy a test pass with private ZEC',
+      lead: 'Write your order, pay it from a Zcash testnet wallet, and the pass arrives at your BNB Chain address. Test ZEC is free.',
+    }
+  : {
+      action: 'Preview a test pass',
+      title: 'Preview an order for a test pass',
+      lead: 'This is the checkout a buyer uses. Write an order to see what goes to the shop, and what BNB Chain can read.',
+    };
 
 const tillWords: Plugin = {
   name: 'till-words',

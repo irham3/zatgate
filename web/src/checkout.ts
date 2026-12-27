@@ -1,10 +1,11 @@
 import './fonts.ts';
 import './style.css';
 import './scene.css';
+import './counter.css';
 import { formatUnits, getAddress, type Address } from 'viem';
 import { buildMemo, orderRef } from '../../shared/memo.ts';
+import { readRecipient } from '../../shared/address.ts';
 import type { TillStatus } from '../../shared/till.ts';
-import { readRecipient } from './address.ts';
 import { openBoats } from './boats.ts';
 import type { passReader } from './chain.ts';
 import { ITEMS, type Item } from './config.ts';
@@ -26,7 +27,13 @@ const PLACES = {
   sealed: { t: 0.95, story: 'Your order is sealed in the memo' },
   delivered: { t: 4, story: 'Only the pass went through' },
 } as const;
+const WAITING = ['Waiting for your payment', 'The pass appears after one Zcash confirmation'] as const;
 const POLL_MS = 6000;
+/** Failed reads in a row before the page says so. A public node drops one now and then. */
+const QUIET_FAILURES = 3;
+
+/** For a buyer who comes back to an order while the watcher or the chain is away. */
+const KEPT = 'Your last order is kept in this browser and shows again when payments are back. If you paid it, do not pay again.';
 
 const form = el<HTMLFormElement>('order');
 const recipientInput = el<HTMLInputElement>('recipient');
@@ -111,6 +118,7 @@ function deliver(token: bigint): void {
 /** Asks the contract itself, so the page never claims a pass that is not there. */
 function watchMint(reader: Reader, watched: string): void {
   window.clearTimeout(poll);
+  let failures = 0;
   const check = async (): Promise<void> => {
     try {
       const token = await reader.tokenOfOrder(orderRef(watched));
@@ -120,8 +128,12 @@ function watchMint(reader: Reader, watched: string): void {
         deliver(token);
         return;
       }
-    } catch {
-      // A public RPC hiccup is not worth showing; the next poll retries.
+      if (failures >= QUIET_FAILURES) status(...WAITING);
+      failures = 0;
+    } catch (error) {
+      console.error('Pass lookup', error);
+      failures += 1;
+      if (memo === watched && failures === QUIET_FAILURES) status('BSC testnet does not answer', 'A payment you sent is safe. This page keeps asking, so do not pay twice');
     }
     if (memo === watched) poll = window.setTimeout(() => void check(), POLL_MS);
   };
@@ -132,14 +144,17 @@ function watchMint(reader: Reader, watched: string): void {
 function discardOrder(): void {
   fieldError(recipientInput, el('recipient-error'), '');
   nameAction();
+  el('next').hidden = true;
   if (memo) {
     memo = null;
     window.clearTimeout(poll);
     // Only an open till saves orders. A preview must not erase one that waits for the watcher to answer.
-    if (till) forgetOrder();
+    // One with a payment on its way stays too, until another is written.
+    const paid = Boolean(savedOrder()?.txid);
+    if (till && !paid) forgetOrder();
     desk.close();
     showStored('none', 'none', 'none');
-    status('The order changed', 'Create it again to get a new memo');
+    status('The order changed', till && paid ? 'You reported a payment for the last one. Reload this page to go back to it' : 'Create it again to get a new memo');
   }
   place = 'outside';
   el('gap').dataset.place = place;
@@ -159,12 +174,17 @@ function showOrder(written: string, owner: Address): void {
 }
 
 function askPayment(open: OpenTill, written: string, txid?: string): void {
-  status('Waiting for your payment', 'The pass appears after one Zcash confirmation');
+  status(...WAITING);
   desk.show({ to: open.merchant, amount: priceOf(selectedItem()), memo: written }, txid);
   watchMint(open.reader, written);
 }
 
 function writeOrder(): void {
+  // A second press must not swap the memo of an order that may be paid already.
+  if (till && memo && place === 'sealed') {
+    showDesk();
+    return;
+  }
   const recipient = readRecipient(recipientInput.value);
   if ('problem' in recipient) {
     fieldError(recipientInput, el('recipient-error'), recipient.problem);
@@ -176,10 +196,11 @@ function writeOrder(): void {
   const written = buildMemo({ itemId: itemId(), recipient: owner, nonce: randomNonce() });
   showOrder(written, owner);
   if (!till) {
-    status('Order written', 'Preview only, nothing was sent. Below: who can read it');
+    status('Order written', 'This is a preview, and nothing was sent');
+    el('next').hidden = false;
     return;
   }
-  saveOrder(written);
+  if (!saveOrder(written)) say(el('notice-text'), 'This browser does not keep data, so leave this page open until the pass arrives.');
   askPayment(till, written);
   showDesk();
 }
@@ -202,12 +223,14 @@ async function openTill(): Promise<void> {
   retry.hidden = true;
   el('own').hidden = true;
   submit.disabled = true;
+  el('notice').removeAttribute('data-open');
   say(el('notice-text'), 'Asking the watcher whether it takes payments…');
   const answer = await tillStatus();
   if (!answer.open) {
-    say(el('notice-text'), `${CLOSED[answer.reason]} You can still preview an order.`);
-    retry.hidden = answer.reason !== 'network';
-    el('own').hidden = false;
+    const waiting = answer.reason !== 'setup' && savedOrder() !== null;
+    say(el('notice-text'), waiting ? `${CLOSED[answer.reason]} ${KEPT}` : CLOSED[answer.reason]);
+    retry.hidden = answer.reason === 'setup';
+    el('own').hidden = answer.reason !== 'setup';
     return;
   }
   try {
@@ -218,10 +241,12 @@ async function openTill(): Promise<void> {
     renderItems(prices);
     // An example address has no key, so a pass sent there would be lost.
     el('sample').hidden = true;
+    el('notice').dataset.open = '';
     say(el('notice-text'), 'Payments are open. This is test ZEC, which has no value.');
     restoreOrder(till);
-  } catch {
-    say(el('notice-text'), 'BSC testnet did not answer, so nothing can be paid right now.');
+  } catch (error) {
+    console.error('Prices', error);
+    say(el('notice-text'), `BSC testnet did not answer, so nothing can be paid right now.${savedOrder() ? ` ${KEPT}` : ''}`);
     retry.hidden = false;
   }
 }

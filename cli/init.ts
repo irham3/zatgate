@@ -29,8 +29,9 @@ export async function init(): Promise<void> {
 
 Watcher address: ${privateKeyToAccount(key).address}
 
-1. Deploy your contract with this address as its attester.
-2. Send the address a little tBNB for gas.
-3. Fill in ZEC_UFVK and PASS_ADDRESS in .env.
-4. Run: ${COMMAND} watch`);
+1. Deploy your contract with this address as its attester, the only address that may settle.
+2. Set a price with setPrice(item, zatoshi). An item without a price is not for sale.
+3. Send the watcher address a little tBNB for gas.
+4. Fill in ZEC_UFVK and PASS_ADDRESS in .env.
+5. Run: ${COMMAND} watch`);
 }

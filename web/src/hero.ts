@@ -24,7 +24,8 @@ async function readContract(): Promise<void> {
     write(el('verdict'), `Pass #${found.token} minted`);
     write(el('stored-owner'), shorten(found.owner));
     write(el('read-at'), `Read at ${new Date().toLocaleTimeString('en-GB')}, block ${found.block.toLocaleString('en')}`);
-  } catch {
+  } catch (error) {
+    console.error('Contract read', error);
     write(el('read-at'), 'BSC testnet did not answer. Trying again soon');
   }
 }

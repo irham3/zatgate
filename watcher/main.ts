@@ -52,7 +52,7 @@ async function scan(from: number, to: number): Promise<boolean> {
 const attester = await settler.attester();
 if (attester !== settler.address) throw new Error(`The contract expects attester ${attester}, this key is ${settler.address}`);
 
-console.log(`watching from block ${config.startHeight}, attester ${settler.address}`);
+console.log(`watching from block ${config.startHeight}, watcher ${settler.address}, contract ${config.contract}`);
 // ponytail: the cursor lives in memory; a restart rescans from ZEC_START_HEIGHT and
 // `settled` on chain prevents duplicates. Persist it when rescans get slow.
 let next = config.startHeight;

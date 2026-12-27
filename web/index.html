@@ -35,11 +35,11 @@
     <div class="win start">
       <div class="bar"><b>Add it to a contract</b><fieldset class="managers" id="managers"><legend class="sr">Package manager</legend><label><input type="radio" name="manager" value="npm install" checked><span>npm</span></label><label><input type="radio" name="manager" value="pnpm add"><span>pnpm</span></label><label><input type="radio" name="manager" value="bun add"><span>bun</span></label></fieldset></div>
       <div class="cmd"><code id="cmd-install"><span id="manager">npm install</span> https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz</code><button type="button" data-copy="cmd-install"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the install command</span></button></div>
-      <p>Then <code>npx zatgate check</code> reads our real payment from both testnets:</p>
+      <p>For a Foundry project with Node 22.18 or newer. Then <code>npx zatgate check</code> reads our real payment from both testnets:</p>
       <code class="result">ok: Zcash payment bf3c36b5…8d51a805 is settled, and pass 1 belongs to 0x90C1…3FcB</code>
       <div class="go"><a class="btn pay" href="/checkout.html">{{till-action}}</a><a href="/docs.html">Read the docs</a></div>
     </div>
-    <div class="gap" id="gap"><div class="film" id="hero-film" aria-hidden="true"><img class="on" data-t="0" src="/src/lock-film/hero-start-2880.webp" srcset="/src/lock-film/hero-start-1440.webp 1440w, /src/lock-film/hero-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" fetchpriority="high"><img data-t="4" src="/src/lock-film/hero-end-2880.webp" srcset="/src/lock-film/hero-end-1440.webp 1440w, /src/lock-film/hero-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><video muted playsinline></video></div><p class="plate"><span id="say" aria-live="polite">The payment waits at the first gate</span></p></div>
+    <div class="gap" id="gap"><div class="film" id="hero-film" aria-hidden="true"><img class="on" data-t="0" src="/src/lock-film/hero-start-2880.webp" srcset="/src/lock-film/hero-start-1440.webp 1440w, /src/lock-film/hero-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" fetchpriority="high"><img data-t="4" src="/src/lock-film/hero-end-2880.webp" srcset="/src/lock-film/hero-end-1440.webp 1440w, /src/lock-film/hero-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><video muted playsinline></video></div><p class="plate"><b>Example: our own test payment</b><span id="say">The payment waits at the first gate</span></p></div>
     <div class="win code">
       <div class="bar"><b>ShieldedPass.sol</b><span class="logo"><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96">Runs on BNB Chain</span></div>
 <pre tabindex="0" aria-label="Contract excerpt"><code><i>contract ShieldedPass is ERC721, ZecPayable {</i>
@@ -50,7 +50,7 @@
 <i>  ) internal override {</i>
 <i class="hot on">    _safeMint(recipient, tokenId);</i>
 <i>  }</i></code></pre>
-      <dl class="stored"><div class="verdict"><dt id="verdict">Pass #1 minted</dt><dd>26 Dec 2026, BSC testnet</dd></div>
+      <dl class="stored"><div class="verdict"><dt id="verdict">Pass #1 minted</dt><dd>our test payment, 26 Dec 2026</dd></div>
         <div><dt>Pass holder</dt><dd id="stored-owner">0x90C1…3FcB</dd></div><div><dt>Order hash</dt><dd>0x217b924e…0ad2f1</dd></div><div><dt>Who paid</dt><dd class="never">not on BNB Chain</dd></div>
         <div class="check"><span id="read-at">Reading the contract…</span><a href="https://testnet.bscscan.com/tx/0xfec694f8c24ae530c2c2b3f75503043b8fb252bc9fc516a564f6997ad26aaed8">BscScan</a></div></dl>
     </div>
@@ -102,13 +102,14 @@
 
 <section class="service" id="watcher" aria-labelledby="service-h">
   <div class="service-l"><h2 id="service-h">Run the watcher</h2>
-    <p>It settles each payment on your contract while it runs. It can't spend your ZEC.</p>
+    <p>It settles each payment on your contract while it runs. It holds a Zcash viewing key, so it can read payments and can't spend your ZEC. Gas needs a little free tBNB.</p>
     <ol class="run"><li><span>Make its key and settings file</span><div class="cmd"><code id="cmd-init">npx zatgate init</code><button type="button" data-copy="cmd-init"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the init command</span></button></div></li>
       <li><span>Fill in <code>ZEC_UFVK</code> and <code>PASS_ADDRESS</code>, then start it</span><div class="cmd"><code id="cmd-watch">npx zatgate watch</code><button type="button" data-copy="cmd-watch"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div></li></ol></div>
   <figure class="term"><div class="bar"><b>What it prints</b></div>
-<pre tabindex="0" aria-label="Output of the watcher"><code>watching from block 4785140, attester 0x8E5A…856B
+<pre tabindex="0" aria-label="Output of the watcher"><code>watching from block 4785140,
+  watcher 0xDBE1…343D, contract 0x5FbD…0aa3
 <b>settled zcash bf3c36b53a1ca5e6…8d51a805</b>
-     <b>-&gt; bsc 0xe6461b0ad1dfd89d…276d59405</b></code></pre>
+     <b>-&gt; bsc 0x705f014e5abac885…89a9d25ff</b></code></pre>
     <figcaption>Our test payment, settled on a local chain on 27 December 2026.</figcaption></figure>
   <p class="fine">Testnet only and not audited. The contract trusts whoever runs the watcher. <a href="/docs.html#limits">Read the limits</a></p>
 </section>
