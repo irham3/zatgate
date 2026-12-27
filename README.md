@@ -40,7 +40,7 @@ contract MyShop is ZecPayable {
 }
 ```
 
-The [Quickstart](https://zatgate.pages.dev/docs.html#quickstart) goes from an empty folder to a settled payment: remappings, the watcher's key, deploying, prices and `npx zatgate watch`. The release page has `SHA256SUMS` for the file.
+The [Quickstart](https://zatgate.pages.dev/docs.html#quickstart) goes from an empty folder to a paid test order: both keys, test money, deploying, prices and `npx zatgate watch`. The release page has `SHA256SUMS` for the file.
 
 **Check our payment yourself:** in the folder where you installed it. It needs no key and only reads:
 
@@ -122,7 +122,7 @@ The [threat model](THREAT-MODEL.md) goes through each case.
 |---|---|
 | Contracts | Real. [Deployed on BSC testnet](https://testnet.bscscan.com/address/0x1dDeaC7F42c4De8050F617037bfF33092DE4E59C), with 4 Foundry tests. |
 | Watcher | Real. It read our order on Zcash testnet and settled it on BSC testnet, once. The repeat, the short payment and the stray memo were tried only on a local chain. |
-| Hosted checkout | Tested on one computer: it read our real Zcash payment and minted on a local chain. It has not settled a payment on BSC testnet yet. |
+| Hosted checkout | Tested on one computer: from the checkout page, it read our real Zcash payment and minted on a local copy of the live contract, with the same bytecode, watcher key and prices. It has not settled a payment on BSC testnet yet. |
 | Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Accepting, rejecting, a missing wallet and a mainnet wallet were tried with a stand-in. Not yet tried against the extension. |
 | Landing page | Replays the run above. The panel on short payments is a simulation in your browser. |
 

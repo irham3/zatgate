@@ -30,7 +30,7 @@
 <aside><nav aria-label="On this page"><a href="#quickstart">Quickstart</a><a href="#page">Your own checkout</a><a href="#check">Check our payment</a><a href="#how">How it works</a><a href="#private">What stays private</a><a href="#limits">Limits</a><a href="#hosted">The public checkout</a></nav></aside>
 <article>
 <h1>Take ZEC in your own contract</h1>
-<p class="lead">You need Node 22.18 or newer, <a href="https://getfoundry.sh">Foundry</a> and a Zcash testnet wallet. Everything here runs on testnet. The code has not been audited, so do not use it with real funds.</p>
+<p class="lead">You need Node 22.18 or newer, <a href="https://getfoundry.sh">Foundry</a>, a Zcash testnet wallet and a little free test money on both chains. The steps say where to get each. Everything here runs on testnet. The code has not been audited, so do not use it with real funds.</p>
 
 <section id="quickstart"><h2>Quickstart</h2>
 <ol class="walk">
@@ -38,7 +38,7 @@
 cd my-shop
 npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
 echo 'zatgate/=node_modules/zatgate/contracts/' >> remappings.txt
-echo '.env' >> .gitignore</code></pre></div>
+printf '.env\nnode_modules/\n' >> .gitignore</code></pre></div>
 <p>The file's checksum is in <a href="https://github.com/irham3/zatgate/releases/latest">SHA256SUMS</a> next to the release.</p></li>
 <li><h3>Write the contract</h3><p>Fill in one hook. This one adds 30 days of membership for each payment.</p><div class="snippet"><div class="bar"><b>src/MyShop.sol</b><button type="button" data-copy="c2"><span aria-hidden="true">Copy</span><span class="sr">Copy the contract</span></button></div><pre tabindex="0" aria-label="the contract"><code id="c2">// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
@@ -53,16 +53,35 @@ contract MyShop is ZecPayable {
     function _onZecPaid(address recipient, uint32, bytes32) internal override {
         paidUntil[recipient] = block.timestamp + 30 days;
     }
-}</code></pre></div></li>
+}</code></pre></div>
+<p>Two of the examples on the home page, the pass and the membership, also import OpenZeppelin. Add it if you use one of those:</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c8"><span aria-hidden="true">Copy</span><span class="sr">Copy the OpenZeppelin commands</span></button></div><pre tabindex="0" aria-label="the OpenZeppelin commands"><code id="c8">npm install @openzeppelin/contracts@5.4.0
+echo '@openzeppelin/=node_modules/@openzeppelin/' &gt;&gt; remappings.txt</code></pre></div></li>
 <li><h3>Make the watcher's key</h3><p>This writes a <code>.env</code> file with a new key and prints only its address. The key can settle payments and pay gas. It cannot touch your ZEC.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c3"><span aria-hidden="true">Copy</span><span class="sr">Copy the init command</span></button></div><pre tabindex="0" aria-label="the init command"><code id="c3">npx zatgate init</code></pre></div></li>
-<li><h3>Deploy and set a price</h3><p>Deploy with a separate key. It becomes the merchant, who sets prices and can replace the watcher. Prices are in zatoshi: 100000 is 0.001 ZEC.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c4"><span aria-hidden="true">Copy</span><span class="sr">Copy the deploy commands</span></button></div><pre tabindex="0" aria-label="the deploy commands"><code id="c4">cast wallet import merchant --interactive
+<li><h3>Deploy and set a price</h3><p>Run these one at a time. Deploy with a separate key: it becomes the merchant, who sets prices and can replace the watcher. The first command makes one and asks for a password. Send its address some tBNB before the second, from one of <a href="https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/">BNB Chain's faucets</a>. These two transactions cost about 0.0001 tBNB at 0.1 gwei.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c4"><span aria-hidden="true">Copy</span><span class="sr">Copy the deploy commands</span></button></div><pre tabindex="0" aria-label="the deploy commands"><code id="c4">cast wallet new merchant
 forge create src/MyShop.sol:MyShop --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 \
   --account merchant --legacy --gas-price 0.1gwei --broadcast --constructor-args WATCHER_ADDRESS
 cast send CONTRACT_ADDRESS "setPrice(uint32,uint64)" 1 100000 \
   --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 \
-  --account merchant --legacy --gas-price 0.1gwei</code></pre></div></li>
-<li><h3>Start the watcher</h3><p>Send the watcher's address a little tBNB. Put your contract in <code>PASS_ADDRESS</code> and your wallet's testnet viewing key in <code>ZEC_UFVK</code>, both in <code>.env</code>. A viewing key reads payments and cannot spend.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c5"><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div><pre tabindex="0" aria-label="the watch command"><code id="c5">npx zatgate watch</code></pre></div>
-<p>When a payment is in, it prints <code>settled zcash … -> bsc …</code>.</p></li>
+  --account merchant --legacy --gas-price 0.1gwei</code></pre></div>
+<p><code>WATCHER_ADDRESS</code> is what step 3 printed. <code>forge</code> prints <code>CONTRACT_ADDRESS</code> after "Deployed to". Prices are in zatoshi: 100000 is 0.001 ZEC.</p></li>
+<li><h3>Get a viewing key</h3><p>The watcher needs the viewing key of the Zcash wallet that gets paid. It reads payments and cannot spend. Any testnet wallet that exports a unified full viewing key will do. We used <a href="https://github.com/zcash/zcash-devtool">zcash-devtool</a>, which you build with Rust. Run it outside your project, because it writes the wallet's files where you are:</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c9"><span aria-hidden="true">Copy</span><span class="sr">Copy the merchant wallet commands</span></button></div><pre tabindex="0" aria-label="the merchant wallet commands"><code id="c9">zcash-devtool wallet -w merchant init --name merchant --identity merchant.txt --network test
+zcash-devtool wallet -w merchant list-accounts
+zcash-devtool wallet -w merchant list-addresses</code></pre></div>
+<p>The second command prints the key after <code>UFVK</code>. It starts with <code>uviewtest1</code>. The third prints the address to be paid, which starts with <code>utest1</code>.</p></li>
+<li><h3>Start the watcher</h3><p>Send the watcher's address a little tBNB: each order costs about 0.00002, and 0.00003 must be there. Put your contract in <code>PASS_ADDRESS</code> and the viewing key in <code>ZEC_UFVK</code>, both in <code>.env</code>.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c5"><span aria-hidden="true">Copy</span><span class="sr">Copy the watch command</span></button></div><pre tabindex="0" aria-label="the watch command"><code id="c5">npx zatgate watch</code></pre></div>
+<p>It prints <code>watching from block …</code> and keeps running. Ctrl+C stops it, and a restart settles nothing twice.</p></li>
+<li><h3>Pay a test order</h3><p>Write an order for item 1. <code>RECIPIENT_ADDRESS</code> is the BNB Chain address that gets the membership.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c10"><span aria-hidden="true">Copy</span><span class="sr">Copy the order command</span></button></div><pre tabindex="0" aria-label="the order command"><code id="c10">node --input-type=module -e "
+import { randomBytes } from 'node:crypto';
+import { buildMemo } from 'zatgate';
+const nonce = randomBytes(8).toString('hex');
+console.log(buildMemo({ itemId: 1, recipient: 'RECIPIENT_ADDRESS', nonce }));"</code></pre></div>
+<p>Then pay it from a second wallet, again outside your project and one command at a time. <code>MEMO</code> is the order you just wrote, and <code>MERCHANT_ADDRESS</code> is from step 5. Give the buyer's address to the <a href="https://faucet.testnet.valargroup.dev/">TAZ faucet</a> before you run <code>sync</code>.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c11"><span aria-hidden="true">Copy</span><span class="sr">Copy the payment commands</span></button></div><pre tabindex="0" aria-label="the payment commands"><code id="c11">zcash-devtool wallet -w buyer init --name buyer --identity buyer.txt --network test
+zcash-devtool wallet -w buyer list-addresses
+zcash-devtool wallet -w buyer sync
+zcash-devtool wallet -w buyer send --identity buyer.txt \
+  --address MERCHANT_ADDRESS --value 100000 --memo 'MEMO'</code></pre></div>
+<p>New TAZ can be spent after 10 confirmations. A minute or two after you pay, the watcher prints <code>settled zcash … -> bsc …</code>. The contract now has an end date for the recipient:</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c12"><span aria-hidden="true">Copy</span><span class="sr">Copy the command that reads the contract</span></button></div><pre tabindex="0" aria-label="the command that reads the contract"><code id="c12">cast call CONTRACT_ADDRESS "paidUntil(address)(uint256)" RECIPIENT_ADDRESS \
+  --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545</code></pre></div></li>
 </ol></section>
 
 <section id="page"><h2>Your own checkout</h2><p>Your page writes the order into the payment's memo. Any Zcash wallet that supports memos can pay it.</p><div class="snippet"><div class="bar"><b>checkout.ts</b><button type="button" data-copy="c6"><span aria-hidden="true">Copy</span><span class="sr">Copy the checkout code</span></button></div><pre tabindex="0" aria-label="the checkout code"><code id="c6">import { buildMemo, orderRef, paymentUri } from 'zatgate';
