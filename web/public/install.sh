@@ -14,7 +14,7 @@ stop() {
 case "$(uname -s)" in
   Darwin) os=macos ;;
   Linux) os=linux ;;
-  *) stop "this script is for macOS and Linux. For Windows see https://zatgate.pages.dev/#watcher" ;;
+  *) stop "this script is for macOS and Linux. On Windows, run in PowerShell: irm https://zatgate.pages.dev/install.ps1 | iex" ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch=arm64 ;;

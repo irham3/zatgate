@@ -23,8 +23,15 @@ try {
   Remove-Item -Recurse -Force $tmp
 }
 
-$path = [Environment]::GetEnvironmentVariable('Path', 'User')
-if (($path -split ';') -notcontains $dir) { [Environment]::SetEnvironmentVariable('Path', "$path;$dir", 'User') }
+# Read unexpanded, so entries such as %JAVA_HOME%\bin stay as they are.
+$key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+$path = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+if (($path -split ';') -notcontains $dir) {
+  $key.SetValue('Path', (@($path.TrimEnd(';'), $dir) -ne '' -join ';'), 'ExpandString')
+  # Writing any variable this way tells running programs that the settings changed.
+  [Environment]::SetEnvironmentVariable('ZATGATE_INSTALL', $null, 'User')
+}
+$key.Close()
 if (($env:Path -split ';') -notcontains $dir) { $env:Path += ";$dir" }
 Write-Host "Installed $dir\zatgate.exe"
 Write-Host 'Try it: zatgate check'
