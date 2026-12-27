@@ -44,6 +44,7 @@ const lenis = startSmoothScroll();
 const boats = openBoats('hero-film');
 const desk = openDesk({
   onReported: (txid) => memo && saveOrder(memo, txid),
+  onPaying: (busy) => (submit.disabled = busy),
   reveal: showDesk,
   onSettled: (bscTx) => {
     if (bscTx) el<HTMLAnchorElement>('receipt').href = `https://testnet.bscscan.com/tx/${bscTx}`;
@@ -82,7 +83,7 @@ function status(title: string, detail: string): void {
 
 /** The action names its price, so nobody has to look back up the form. */
 function nameAction(): void {
-  submit.textContent = `${till ? 'Create payment' : 'Preview the order'}, ${priceOf(selectedItem())} TAZ`;
+  submit.textContent = till && memo ? 'Start a new order' : `${till ? 'Create payment' : 'Preview the order'}, ${priceOf(selectedItem())} TAZ`;
 }
 
 function renderItems(prices: { item: Item; zat: bigint }[]): void {
@@ -140,22 +141,33 @@ function watchMint(reader: Reader, watched: string): void {
   void check();
 }
 
+/** An order that can be paid stays as it is. Changing it would throw away the memo that a payment on its way needs. */
+function lockForm(locked: boolean): void {
+  for (const field of all<HTMLInputElement>('input', form)) field.disabled = locked;
+  nameAction();
+}
+
+function startOver(): void {
+  const question = 'Have you paid this order already? Then keep it, because its pass needs it. Start a new order only if you have not paid.';
+  if (place !== 'delivered' && !window.confirm(question)) return;
+  discardOrder();
+  recipientInput.focus();
+}
+
 /** An edited form must not leave the old amount and memo payable. */
 function discardOrder(): void {
   fieldError(recipientInput, el('recipient-error'), '');
-  nameAction();
   el('next').hidden = true;
   if (memo) {
     memo = null;
     window.clearTimeout(poll);
     // Only an open till saves orders. A preview must not erase one that waits for the watcher to answer.
-    // One with a payment on its way stays too, until another is written.
-    const paid = Boolean(savedOrder()?.txid);
-    if (till && !paid) forgetOrder();
+    if (till) forgetOrder();
     desk.close();
     showStored('none', 'none', 'none');
-    status('The order changed', till && paid ? 'You reported a payment for the last one. Reload this page to go back to it' : 'Create it again to get a new memo');
+    status('The order changed', 'Create it again to get a new memo');
   }
+  lockForm(false);
   place = 'outside';
   el('gap').dataset.place = place;
   say(el('say'), PLACES.outside.story);
@@ -174,17 +186,13 @@ function showOrder(written: string, owner: Address): void {
 }
 
 function askPayment(open: OpenTill, written: string, txid?: string): void {
+  lockForm(true);
   status(...WAITING);
   desk.show({ to: open.merchant, amount: priceOf(selectedItem()), memo: written }, txid);
   watchMint(open.reader, written);
 }
 
 function writeOrder(): void {
-  // A second press must not swap the memo of an order that may be paid already.
-  if (till && memo && place === 'sealed') {
-    showDesk();
-    return;
-  }
   const recipient = readRecipient(recipientInput.value);
   if ('problem' in recipient) {
     fieldError(recipientInput, el('recipient-error'), recipient.problem);
@@ -253,7 +261,8 @@ async function openTill(): Promise<void> {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  writeOrder();
+  if (till && memo) startOver();
+  else writeOrder();
 });
 form.addEventListener('input', discardOrder);
 el('sample').addEventListener('click', () => {

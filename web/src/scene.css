@@ -669,3 +669,30 @@
     height: 196px;
   }
 }
+/* Fingers need 44 px. */
+@media (max-width: 699px) {
+  .brand,
+  .top nav a,
+  .docs aside a,
+  .go > a,
+  .check a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .docs aside a {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .brand {
+    justify-content: flex-start;
+  }
+  .top .btn,
+  .tell button,
+  .pick select,
+  .snippet .bar button {
+    min-height: 44px;
+  }
+}
