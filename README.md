@@ -21,7 +21,7 @@ There is no swap and no bridge. The order travels inside the encrypted Zcash mem
 **Add it to your contract:** in a Foundry project, with Node 22.18 or newer:
 
 ```bash
-npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
+npm install https://github.com/irham3/zatgate/releases/download/v0.1.1/zatgate-0.1.1.tgz
 ```
 
 Inherit `ZecPayable` and fill in one hook:

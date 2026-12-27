@@ -1,6 +1,6 @@
 {
   "name": "zatgate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Let any BNB Chain contract take payment in shielded ZEC.",
   "directories": {
     "doc": "docs",
