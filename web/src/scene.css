@@ -454,3 +454,216 @@
     left: 62%;
   }
 }
+/* The way in: the install command and what it prints */
+@media (min-width: 981px) {
+  .hero .bench:not(.till) {
+    grid-template-columns: 408px 1fr 372px;
+  }
+}
+.start {
+  align-self: end;
+  padding-bottom: 15px;
+}
+.start > *:not(.bar) {
+  margin-inline: 15px;
+}
+.start p {
+  margin-top: 12px;
+  font-size: 14.5px;
+  color: var(--soft);
+}
+.start p code {
+  color: var(--ink);
+  font-weight: 600;
+}
+.start .cmd,
+.service .cmd {
+  background: var(--dark);
+}
+.start .cmd {
+  align-items: stretch;
+  margin-top: 2px;
+}
+.start .cmd code {
+  padding: 11px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.start .cmd button,
+.service .cmd button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  background: none;
+  color: #d3dada;
+  font-size: 14px;
+}
+.start .cmd button:hover,
+.service .cmd button:hover {
+  color: #fff;
+}
+.cmd button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+#manager {
+  display: inline-block;
+}
+.result {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.8px;
+  line-height: 1.5;
+}
+.managers {
+  display: flex;
+  gap: 4px;
+}
+.managers input {
+  position: absolute;
+  opacity: 0;
+}
+.managers span {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.managers :checked + span {
+  background: #dfe3e0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.managers :focus-visible + span {
+  outline: 3px solid var(--ink);
+}
+.go {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 15.5px;
+}
+.start .bar b,
+.go > a {
+  white-space: nowrap;
+}
+.go > a:not(.btn) {
+  padding: 10px 0;
+}
+.check span {
+  font-size: 13px;
+  color: var(--soft);
+}
+/* The watcher */
+.service {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 34px 56px;
+  align-items: center;
+  padding: clamp(70px, 11vh, 116px) max(24px, calc(50vw - 580px));
+  background: var(--pale);
+}
+.service-l > p {
+  margin-top: 16px;
+  font-size: 18px;
+}
+.service .run {
+  color: var(--soft);
+}
+.service .cmd {
+  color: #fff;
+}
+.term pre {
+  padding: 18px 18px 22px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #bcc6c6;
+}
+.term b {
+  font-weight: 500;
+}
+.term pre b {
+  color: #fff;
+}
+.term figcaption {
+  padding: 12px 18px;
+  background: var(--dark2);
+  font-size: 14.5px;
+}
+.service .fine {
+  grid-column: 1 / -1;
+}
+.notice > a {
+  font-size: 14px;
+}
+@media (max-width: 980px) and (min-width: 700px) {
+  .hero .bench:not(.till) {
+    grid-template-columns: 400px 1fr;
+  }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .hero .bench:not(.till) {
+    grid-template-columns: 1fr 310px;
+  }
+  .start {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .start .managers span {
+    padding: 4px 6px;
+  }
+  .start .btn {
+    padding: 0 12px;
+  }
+  .go {
+    gap: 12px;
+  }
+  .start p {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .result {
+    font-size: 11.6px;
+  }
+  .go {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 699px) {
+  .service {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 18px;
+  }
+  .start .cmd code {
+    font-size: 12.5px;
+  }
+}
+.service .managers {
+  margin-left: -8px;
+  font-size: 15px;
+}
+.service .files {
+  margin-top: 16px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.service #cmd-system {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 980px) {
+  .term pre {
+    font-size: 12px;
+  }
+}

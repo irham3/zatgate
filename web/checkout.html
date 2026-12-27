@@ -23,13 +23,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><svg viewBox="20 36 216 184" aria-hidden="true"><path fill="#1b2021" d="M24 40H232V104A24 24 0 0 0 232 152V156H117L197 76H24Z"/><path fill="#0a5f62" d="M24 100H139L59 180H232V216H24V152A24 24 0 0 0 24 104Z"/></svg>Zatgate</a>
-  <nav aria-label="Main"><a href="/#follow">Follow a payment</a><a href="/#readers">Who can read it</a><a href="/checkout.html" aria-current="page">Buy a test pass</a><a href="/docs.html">Add it to a contract</a></nav>
+  <nav aria-label="Main"><a href="/#follow">How it works</a><a href="/#watcher">Run the watcher</a><a href="/checkout.html" aria-current="page">{{till-action}}</a><a href="/docs.html">Docs</a></nav>
   <a class="btn ghost" href="https://github.com/irham3/zatgate"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z"/></svg><span>Source</span></a>
 </header>
 <main id="main">
 <section class="hero" aria-labelledby="h1">
-  <div class="head"><h1 id="h1">Buy a pass with <br>private ZEC</h1>
-  <p>You pay on Zcash. The pass arrives on BNB Chain, at any address you pick.</p></div>
+  <div class="head"><h1 id="h1">{{till-title}}</h1>
+  <p>{{till-lead}}</p></div>
   <div class="bench till">
     <form class="win checkout real" id="order" novalidate>
       <div class="bar"><b>Your order</b><span class="logo"><img src="/brand/partners/zcash-logo.svg" alt="" width="65" height="65">Pays on Zcash</span></div>
@@ -39,7 +39,7 @@
       <p class="err" id="recipient-error" role="alert" hidden></p>
       <p class="hint" id="recipient-hint">Everyone can see this address. Use one you control that holds nothing else.</p>
       <button type="submit" id="submit" class="btn pay" disabled>Create payment</button>
-      <div class="notice"><p id="notice-text" role="status">The checkout writes your order in the browser, so it needs JavaScript.</p><button type="button" id="retry" class="btn line" hidden>Try again</button></div>
+      <div class="notice"><p id="notice-text" role="status">The checkout writes your order in the browser, so it needs JavaScript.</p><button type="button" id="retry" class="btn line" hidden>Try again</button><a id="own" href="/docs.html#quickstart" hidden>Take payments with your own watcher</a></div>
     </form>
     <div class="gap" id="gap" data-place="outside"><div class="film" id="hero-film" aria-hidden="true"><div class="film on" data-item="1"><img class="on" data-t="0" src="/src/lock-film/hero-start-2880.webp" srcset="/src/lock-film/hero-start-1440.webp 1440w, /src/lock-film/hero-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" fetchpriority="high"><img data-t="0.95" src="/src/lock-film/hero-sealed-2880.webp" srcset="/src/lock-film/hero-sealed-1440.webp 1440w, /src/lock-film/hero-sealed-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="4" src="/src/lock-film/hero-end-2880.webp" srcset="/src/lock-film/hero-end-1440.webp 1440w, /src/lock-film/hero-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><video muted playsinline></video></div><div class="film" data-item="2"><img class="on" data-t="0" src="/src/lock-film/three-start-2880.webp" srcset="/src/lock-film/three-start-1440.webp 1440w, /src/lock-film/three-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="0.95" src="/src/lock-film/three-sealed-2880.webp" srcset="/src/lock-film/three-sealed-1440.webp 1440w, /src/lock-film/three-sealed-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="4" src="/src/lock-film/three-end-2880.webp" srcset="/src/lock-film/three-end-1440.webp 1440w, /src/lock-film/three-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"></div></div><p class="plate"><span id="say" aria-live="polite">The lock waits for your order</span></p></div>
     <section class="win code slip" aria-labelledby="slip-title">

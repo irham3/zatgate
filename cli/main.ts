@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
+import { COMMAND } from './name.ts';
 
-const USAGE = `Usage: npx zatgate <command>
+const USAGE = `Usage: ${COMMAND} <command>
 
   check   read our real payments on both testnets, no key needed
   init    write .env with a new watcher key

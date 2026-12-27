@@ -176,7 +176,7 @@ function writeOrder(): void {
   const written = buildMemo({ itemId: itemId(), recipient: owner, nonce: randomNonce() });
   showOrder(written, owner);
   if (!till) {
-    status('Order written', 'Preview only. Nothing was sent or minted');
+    status('Order written', 'Preview only, nothing was sent. Below: who can read it');
     return;
   }
   saveOrder(written);
@@ -200,12 +200,14 @@ function restoreOrder(open: OpenTill): void {
 /** Opens the checkout when a payment made now would be settled. Otherwise says why not, and stays a preview. */
 async function openTill(): Promise<void> {
   retry.hidden = true;
+  el('own').hidden = true;
   submit.disabled = true;
   say(el('notice-text'), 'Asking the watcher whether it takes payments…');
   const answer = await tillStatus();
   if (!answer.open) {
     say(el('notice-text'), `${CLOSED[answer.reason]} You can still preview an order.`);
     retry.hidden = answer.reason !== 'network';
+    el('own').hidden = false;
     return;
   }
   try {

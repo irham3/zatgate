@@ -2,7 +2,7 @@ import { isAddress, isHex, type Address, type Hex } from 'viem';
 
 function required(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is empty. Add it to the .env file that npx zatgate init writes.`);
+  if (!value) throw new Error(`${name} is empty. Fill it in in the .env file, which the init command writes.`);
   return value;
 }
 
