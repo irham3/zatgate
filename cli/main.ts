@@ -15,10 +15,11 @@ const COMMANDS: Record<string, () => Promise<unknown>> = {
   watch: () => import('../watcher/main.ts'),
 };
 
-const command = COMMANDS[process.argv[2] ?? ''];
+const name = process.argv[2] ?? 'help';
+const command = COMMANDS[name];
 if (!command) {
   console.log(USAGE);
-  process.exitCode = process.argv[2] ? 1 : 0;
+  process.exitCode = ['help', '--help', '-h'].includes(name) ? 0 : 1;
 } else {
   if (existsSync('.env')) process.loadEnvFile('.env');
   try {

@@ -13,8 +13,10 @@ import { bscTestnet } from '../shared/chain.ts';
 import { buildMemo, orderRef } from '../shared/memo.ts';
 import { paymentsIn } from '../watcher/payments.ts';
 import { createSettler } from '../watcher/settle.ts';
+import { freePort } from './port.ts';
 
-const RPC = 'http://127.0.0.1:8597';
+const port = await freePort();
+const RPC = `http://127.0.0.1:${port}`;
 // Anvil's public development phrase. These keys hold nothing outside the local chain.
 const account = (addressIndex: number) =>
   mnemonicToAccount('test test test test test test test test test test test junk', { addressIndex });
@@ -46,15 +48,16 @@ const received = [
   payment('bb', fullPass, 300_000),
 ];
 
-const fakeZcash = `let sent = false;
+// The first scan breaks off the way the library does it: the stream just ends, and only stats() fails.
+const fakeZcash = `let scans = 0;
 export const getChainTip = async () => 1;
-export const startSync = async () => { const queue = sent ? [] : ${JSON.stringify(received)}; sent = true; return { next: async () => queue.shift() ?? null }; };`;
+export const startSync = async () => { const queue = ++scans === 2 ? ${JSON.stringify(received)} : []; const broken = scans === 1; return { next: async () => queue.shift() ?? null, stats: async () => { if (broken) throw new Error('the server hung up'); return { blocksScanned: 1 }; } }; };`;
 const asModule = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`;
 const hook = asModule(`import { registerHooks } from 'node:module';
 registerHooks({ resolve: (name, context, next) => name === '@ledgerhq/zcash-utils' ? { url: ${JSON.stringify(asModule(fakeZcash))}, shortCircuit: true } : next(name, context) });`);
 
 const workdir = mkdtempSync(join(tmpdir(), 'zatgate-'));
-const anvil = spawn('anvil', ['--chain-id', String(bscTestnet.id), '--port', '8597', '--silent'], { stdio: 'inherit' });
+const anvil = spawn('anvil', ['--chain-id', String(bscTestnet.id), '--port', String(port), '--silent'], { stdio: 'inherit' });
 
 function watch(contract: string, key: ReturnType<typeof account>) {
   const secret = key.getHdKey().privateKey;
@@ -63,7 +66,7 @@ function watch(contract: string, key: ReturnType<typeof account>) {
     cwd: workdir,
     env: {
       PATH: process.env.PATH,
-      ZEC_UFVK: 'simulated',
+      ZEC_UFVK: 'uviewtest1simulated',
       ZEC_START_HEIGHT: '1',
       PASS_ADDRESS: contract,
       ATTESTER_PRIVATE_KEY: toHex(secret),
@@ -125,6 +128,7 @@ try {
     assert.equal(await chain.readContract({ ...pass, functionName: 'itemOf', args: [tokenId] }), itemId);
   }
   assert.equal(await chain.readContract({ ...pass, functionName: 'passOfOrder', args: [orderRef(underpaid)] }), 0n);
+  assert.match(watcher.log(), /scan failed: the server hung up/);
   assert.match(watcher.log(), /item 1 costs 100000 zat, got 99999/);
   assert.equal(readFileSync(join(workdir, 'evidence.jsonl'), 'utf8').trim().split('\n').length, 2);
   console.log('ok: 5 incoming payments, 2 passes. The repeat, the underpayment and the stray memo minted nothing');

@@ -12,13 +12,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { createPublicClient, createWalletClient, http, isAddress, parseAbi, toHex } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts';
 import { bscTestnet } from '../shared/chain.ts';
+import { freePort } from './port.ts';
 
 const viewingKey = process.env.ZEC_UFVK;
 assert(viewingKey, 'Set ZEC_UFVK to the viewing key that received the payment');
 
-const RPC = 'http://127.0.0.1:8598';
-const WATCHER = 'http://127.0.0.1:8788';
-const EXPLORER_PORT = 8599;
+const [rpcPort, watcherPort, explorerPort] = [await freePort(), await freePort(), await freePort()];
+const RPC = `http://127.0.0.1:${rpcPort}`;
+const WATCHER = `http://127.0.0.1:${watcherPort}`;
 const SITE = 'https://zatgate.pages.dev';
 const txid = 'bf3c36b53a1ca5e6606344e22180d25c2310107f55a04248fface2ed8d51a805';
 const memo = 'zg1:1:0x90C1AC6088947e360678d974c5e8e9e88Da33FcB:1d3d39ed80eb8310';
@@ -51,7 +52,7 @@ async function startWatcher(variables: Record<string, string>): Promise<void> {
   await sleep(1000);
   const file = join(workdir, 'vars');
   writeFileSync(file, Object.entries(variables).map(([key, value]) => `${key}=${value}\n`).join(''), { mode: 0o600 });
-  watcher = spawn(resolve('node_modules/.bin/wrangler'), ['dev', '-c', 'hosted/wrangler.jsonc', '--port', '8788', '--env-file', file, '--persist-to', workdir, '--show-interactive-dev-session=false'], {
+  watcher = spawn(resolve('node_modules/.bin/wrangler'), ['dev', '-c', 'hosted/wrangler.jsonc', '--port', String(watcherPort), '--env-file', file, '--persist-to', workdir, '--show-interactive-dev-session=false'], {
     stdio: ['ignore', 'ignore', 'inherit'],
     env: { ...process.env, ZEC_UFVK: '', WRANGLER_HIDE_BANNER: 'true', WRANGLER_SEND_METRICS: 'false' },
   });
@@ -67,8 +68,8 @@ const send = (body: unknown, origin = SITE): Promise<Response> =>
   fetch(`${WATCHER}/payments`, { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify(body) });
 const stateOf = async (body: unknown): Promise<unknown> => ((await (await send(body)).json()) as { state: unknown }).state;
 
-const anvil = spawn('anvil', ['--chain-id', '97', '--port', '8598', '--silent'], { stdio: 'inherit' });
-explorer.listen(EXPLORER_PORT, '127.0.0.1');
+const anvil = spawn('anvil', ['--chain-id', '97', '--port', String(rpcPort), '--silent'], { stdio: 'inherit' });
+explorer.listen(explorerPort, '127.0.0.1');
 try {
   assert.equal(await chain.getChainId(), 97);
   const deployed = execFileSync(
@@ -83,7 +84,7 @@ try {
   const setPrice = async (zat: bigint): Promise<void> => {
     await chain.waitForTransactionReceipt({ hash: await wallet.writeContract({ ...pass, functionName: 'setPrice', args: [1, zat] }) });
   };
-  const settings = { PASS_ADDRESS: contract, BSC_RPC_URLS: RPC, EXPLORER_URL: `http://127.0.0.1:${EXPLORER_PORT}` };
+  const settings = { PASS_ADDRESS: contract, BSC_RPC_URLS: RPC, EXPLORER_URL: `http://127.0.0.1:${explorerPort}` };
 
   await startWatcher(settings);
   assert.deepEqual(await status(), { open: false, reason: 'setup' });

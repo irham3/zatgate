@@ -4,7 +4,7 @@ import type { ShieldedNote, ShieldedTransaction } from '@ledgerhq/zcash-utils';
 import { createLimiter, visitorKey } from '../hosted/limits.ts';
 import { fetchMined, parseRawTransaction } from '../hosted/zcash.ts';
 import { buildMemo, parseMemo } from '../shared/memo.ts';
-import { incomingNotes, paymentsIn } from '../watcher/payments.ts';
+import { incomingNotes, paymentsIn, readAll, type Scan } from '../watcher/payments.ts';
 
 const recipient = '0x52908400098527886E0F7030069857D2E4169EE7';
 const memo = buildMemo({ itemId: 1, recipient, nonce: '00112233445566aa' });
@@ -41,6 +41,14 @@ test('only incoming notes with an order memo count as payment', () => {
     paymentsIn(tx.txid, incomingNotes(tx)).map((payment) => [payment.recipient, payment.paidZat]),
     [[recipient, 100_000n]],
   );
+});
+
+test('a scan that broke off is not taken for a finished one', async () => {
+  const scan = (stats: Scan['stats']) => readAll({ next: () => Promise.resolve(null), stats }, 5).next();
+  const read = (blocksScanned: number) => () => Promise.resolve({ blocksScanned, elapsedMs: 1, spentKnownNullifiers: [] });
+  await assert.rejects(scan(() => Promise.reject(new Error('stream error'))), /stream error/);
+  await assert.rejects(scan(read(4)), /only 4 of 5 blocks/);
+  assert.equal((await scan(read(5))).done, true);
 });
 
 test('the addresses of one IPv6 network share one allowance', () => {

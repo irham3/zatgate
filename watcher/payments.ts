@@ -1,4 +1,4 @@
-import type { ShieldedTransaction } from '@ledgerhq/zcash-utils';
+import type { ShieldedTransaction, SyncStats } from '@ledgerhq/zcash-utils';
 import { orderRef, parseMemo, paymentId, type Order } from '../shared/memo.ts';
 import type { Hex } from 'viem';
 
@@ -13,6 +13,18 @@ export interface Payment extends Order {
   paidZat: bigint;
   paymentId: Hex;
   orderRef: Hex;
+}
+
+export interface Scan {
+  next: () => Promise<ShieldedTransaction | null>;
+  stats: () => Promise<SyncStats>;
+}
+
+/** Every transaction of a scan. It fails when the scan broke off, because the library then ends the stream as if it were done. */
+export async function* readAll(scan: Scan, blocks: number): AsyncGenerator<ShieldedTransaction> {
+  for (let tx = await scan.next(); tx; tx = await scan.next()) yield tx;
+  const { blocksScanned } = await scan.stats();
+  if (blocksScanned < blocks) throw new Error(`only ${blocksScanned} of ${blocks} blocks were read`);
 }
 
 /** Change and our own sends are not income. */

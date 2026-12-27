@@ -10,6 +10,7 @@ import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { formatEther, isAddress, isHex } from 'viem';
+import { initSync, merchantAddress } from '../hosted/reader/pkg/zec_reader.js';
 import deployment from '../shared/deployment.json' with { type: 'json' };
 import type { TillStatus } from '../shared/till.ts';
 import { createSettler } from '../watcher/settle.ts';
@@ -20,7 +21,11 @@ const PAGES_PROJECT = 'zatgate';
 const dryRun = process.argv.includes('--dry-run');
 
 const run = (command: string, args: string[], env: Record<string, string> = {}): void => {
-  execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, WRANGLER_HIDE_BANNER: 'true', ...env } });
+  try {
+    execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, WRANGLER_HIDE_BANNER: 'true', ...env } });
+  } catch {
+    throw new Error(`"${[command, ...args.slice(0, 2)].join(' ')}" failed. Its own message is above`);
+  }
 };
 
 async function secret(name: string, question: string): Promise<string> {
@@ -42,9 +47,19 @@ function setting(name: string): string {
   return value;
 }
 
+/** The Worker's own reader opens the key, so a key that passes here also works there. */
+function checkViewingKey(viewingKey: string): void {
+  initSync({ module: readFileSync('hosted/reader/pkg/zec_reader_bg.wasm') });
+  try {
+    merchantAddress(viewingKey);
+  } catch {
+    throw new Error('ZEC_UFVK is not a whole Zcash testnet viewing key. It starts with uviewtest1');
+  }
+}
+
 /** Stops here, before anything is uploaded, when the keys cannot work. */
 async function checkKeys(viewingKey: string, attesterKey: string): Promise<void> {
-  if (!viewingKey.startsWith('uviewtest1')) throw new Error('ZEC_UFVK must be a Zcash testnet viewing key. It starts with uviewtest1');
+  checkViewingKey(viewingKey);
   if (!isHex(attesterKey) || attesterKey.length !== 66) throw new Error('ATTESTER_PRIVATE_KEY must be 0x and 64 characters');
   const contract = setting('PASS_ADDRESS');
   if (!isAddress(contract)) throw new Error('PASS_ADDRESS in hosted/wrangler.jsonc is not an address');
@@ -104,18 +119,30 @@ function allowOnSite(url: string): string[] {
   return [...POLICIES, DEPLOYMENT];
 }
 
-if (existsSync('.env')) process.loadEnvFile('.env');
-const ZEC_UFVK = await secret('ZEC_UFVK', "The merchant's Zcash viewing key");
-const ATTESTER_PRIVATE_KEY = await secret('ATTESTER_PRIVATE_KEY', "The watcher's testnet key");
-await checkKeys(ZEC_UFVK, ATTESTER_PRIVATE_KEY);
-const url = deployWorker({ ZEC_UFVK, ATTESTER_PRIVATE_KEY });
-if (dryRun) {
-  run('npm', ['run', 'build']);
-  console.log('Dry run finished. Nothing was uploaded and no file changed.');
-} else {
+let next = 'Nothing was uploaded and the site is unchanged. Fix this, then run the same command again.';
+
+async function main(): Promise<void> {
+  if (existsSync('.env')) process.loadEnvFile('.env');
+  const ZEC_UFVK = await secret('ZEC_UFVK', "The merchant's Zcash viewing key");
+  const ATTESTER_PRIVATE_KEY = await secret('ATTESTER_PRIVATE_KEY', "The watcher's testnet key");
+  await checkKeys(ZEC_UFVK, ATTESTER_PRIVATE_KEY);
+  const url = deployWorker({ ZEC_UFVK, ATTESTER_PRIVATE_KEY });
+  if (dryRun) {
+    run('npm', ['run', 'build']);
+    console.log('Dry run finished. Nothing was uploaded and no file changed.');
+    return;
+  }
+  next = 'The watcher is uploaded, but the site does not use it yet. Run the same command again.';
   await waitUntilOpen(url);
   const files = allowOnSite(url);
   run('npm', ['run', 'build']);
   run('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', PAGES_PROJECT, '--branch', 'main', '--commit-dirty=true']);
   console.log(`The checkout is open at https://zatgate.pages.dev/checkout.html\nCommit ${files.join(', ')} so later builds keep it open.`);
+}
+
+try {
+  await main();
+} catch (error) {
+  console.error(`\nStopped: ${error instanceof Error ? error.message : String(error)}\n${next}`);
+  process.exitCode = 1;
 }
