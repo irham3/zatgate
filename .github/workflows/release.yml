@@ -61,8 +61,12 @@ jobs:
           Start-Sleep 3
           $env:ZATGATE_BASE = 'http://127.0.0.1:8123'
           $env:ZATGATE_DIR = "$env:RUNNER_TEMP\bin"
+          $user = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+          $user.SetValue('Path', '%SystemRoot%\kept', 'ExpandString')
           Get-Content -Raw web/public/install.ps1 | Invoke-Expression
           Stop-Process $server.Id
+          $path = $user.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($path -ne "%SystemRoot%\kept;$env:ZATGATE_DIR") { throw "The user's PATH is now $path" }
       - name: Run the installed file with no Node or Bun in reach
         run: |
           dir="$(mktemp -d)" && cd "$dir"

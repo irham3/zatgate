@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#e6e8e6">
-  <title>Zatgate checkout: buy a pass with private ZEC</title>
-  <meta name="description" content="Pick a pass, give a BNB Chain address and pay from a Zcash testnet wallet. See which lines of the order stay private.">
+  <title>Zatgate checkout: {{till-action}}</title>
+  <meta name="description" content="{{till-lead}}">
   <link rel="canonical" href="https://zatgate.pages.dev/checkout.html">
   <meta property="og:title" content="Zatgate: take private ZEC in your BNB Chain contract">
   <meta property="og:description" content="Buyers pay from a Zcash wallet. Your contract hands over the pass, and BNB Chain never sees who paid.">
@@ -41,7 +41,7 @@
       <button type="submit" id="submit" class="btn pay" disabled>Create payment</button>
     </form>
     <div class="gap" id="gap" data-place="outside"><div class="film" id="hero-film" aria-hidden="true"><div class="film on" data-item="1"><img class="on" data-t="0" src="/src/lock-film/hero-start-2880.webp" srcset="/src/lock-film/hero-start-1440.webp 1440w, /src/lock-film/hero-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" fetchpriority="high"><img data-t="0.95" src="/src/lock-film/hero-sealed-2880.webp" srcset="/src/lock-film/hero-sealed-1440.webp 1440w, /src/lock-film/hero-sealed-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="4" src="/src/lock-film/hero-end-2880.webp" srcset="/src/lock-film/hero-end-1440.webp 1440w, /src/lock-film/hero-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><video muted playsinline></video></div><div class="film" data-item="2"><img class="on" data-t="0" src="/src/lock-film/three-start-2880.webp" srcset="/src/lock-film/three-start-1440.webp 1440w, /src/lock-film/three-start-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="0.95" src="/src/lock-film/three-sealed-2880.webp" srcset="/src/lock-film/three-sealed-1440.webp 1440w, /src/lock-film/three-sealed-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"><img data-t="4" src="/src/lock-film/three-end-2880.webp" srcset="/src/lock-film/three-end-1440.webp 1440w, /src/lock-film/three-end-2880.webp 2880w" sizes="(max-width: 699px) 282vw, max(1800px, 106vw)" alt="" loading="lazy"></div></div><p class="plate"><span id="say" aria-live="polite">The lock waits for your order</span></p></div>
-    <section class="win code slip" aria-labelledby="slip-title">
+    <section class="win code slip" id="slip" aria-labelledby="slip-title">
       <div class="bar"><h2 id="slip-title">Your pass</h2><span class="logo"><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="96" height="96">Arrives on BNB Chain</span></div>
       <div class="slip-state" role="status"><b id="token">No order yet</b><span id="token-detail">Pick a pass and an address to write one</span><a id="next" href="#readers" hidden>See who can read this order</a></div>
       <dl class="stored"><div><dt>Pass</dt><dd id="stored-pass">none</dd></div><div><dt>Pass holder</dt><dd id="stored-owner">none</dd></div><div><dt>Order hash</dt><dd id="stored-ref">none</dd></div><div><dt>Who paid</dt><dd class="never">not on BNB Chain</dd></div></dl>
@@ -84,6 +84,6 @@
 </section>
 <p id="copy-status" class="sr" role="status"></p>
 </main>
-<footer><div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
+<footer><div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><a href="https://github.com/irham3/zatgate/blob/main/SECURITY.md">Security</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
 </body>
 </html>

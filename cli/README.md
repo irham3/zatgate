@@ -1,6 +1,6 @@
 # Zatgate
 
-Take shielded ZEC in a contract on BNB Chain. Testnet only, and not audited.
+Take shielded ZEC in a contract on BNB Chain. It runs on testnet.
 
 - `contracts/ZecPayable.sol`: inherit it and decide what a payment unlocks.
 - `npx zatgate watch`: reads incoming payments with a view-only key and settles them on your contract.

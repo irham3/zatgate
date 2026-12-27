@@ -1,6 +1,6 @@
 # Security
 
-Zatgate is a hackathon project. It runs on testnet only and has not been audited. Do not use it with real funds.
+Zatgate runs on testnet only and has not been audited. Do not use it with real funds.
 
 ## Reporting a problem
 

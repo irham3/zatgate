@@ -11,7 +11,7 @@ const TILL: Record<string, string> = deployment.watcher
   : {
       action: 'Preview a test pass',
       title: 'Preview an order for a test pass',
-      lead: 'This is the checkout a buyer uses. Write an order to see what goes to the shop, and what BNB Chain can read.',
+      lead: 'Fill in what a buyer fills in. You see what goes to the shop, and what BNB Chain can read.',
     };
 
 const tillWords: Plugin = {

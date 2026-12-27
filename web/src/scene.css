@@ -688,3 +688,42 @@
     height: 196px;
   }
 }
+/* Fingers need 44 px. */
+@media (max-width: 699px) {
+  .brand,
+  .top nav a,
+  .docs aside a,
+  .go > a,
+  .check a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .docs aside a {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .brand {
+    justify-content: flex-start;
+  }
+  .top .btn,
+  .tell button,
+  .pick select,
+  .snippet .bar button {
+    min-height: 44px;
+  }
+}
+.build-l > .after {
+  margin: 22px 0 0;
+  font-size: 15.5px;
+}
+.build-l > .cmd {
+  margin: 8px 0 26px;
+  max-width: 100%;
+}
+.build-l .cmd code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -65,7 +65,7 @@ Still open: Noir sending the order memo.
 | Practical ZEC adoption | A ZEC holder pays from a Zcash wallet and needs no BNB, bridge or EVM wallet | No merchant uses it yet |
 | Value to the BNB Chain ecosystem | Any contract accepts ZEC by inheriting one base contract and filling in one hook | The contract trusts the merchant's watcher |
 | User experience | One payment. The page writes the memo, and shows what the buyer, the merchant and outsiders can each read | Testnet confirmations take minutes |
-| Adoption potential | MIT licence, no fee, no token, one install line | Mainnet needs an audit and a refund path |
+| Adoption potential | MIT licence, no fee, no token, one install line | Mainnet needs a refund path first. The [threat model](../THREAT-MODEL.md) lists what else |
 
 ## The idea
 

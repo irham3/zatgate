@@ -14,7 +14,7 @@ stop() {
 case "$(uname -s)" in
   Darwin) os=macos ;;
   Linux) os=linux ;;
-  *) stop "this script is for macOS and Linux. For Windows see https://zatgate.pages.dev/#watcher" ;;
+  *) stop "this script is for macOS and Linux. On Windows, run in PowerShell: irm https://zatgate.pages.dev/install.ps1 | iex" ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch=arm64 ;;
@@ -48,6 +48,7 @@ mv "$tmp/zatgate" "$dir/zatgate"
 echo "Installed $dir/zatgate"
 case ":$PATH:" in
   *":$dir:"*) echo "Try it: zatgate check" ;;
-  *) echo "Try it: $dir/zatgate check"
-     echo "To type only zatgate, add $dir to your PATH." ;;
+  *) echo "Your shell does not look in that folder yet. Run this, and add it to your shell's profile to keep it:"
+     echo "  export PATH=\"$dir:\$PATH\""
+     echo "Then try: zatgate check" ;;
 esac
