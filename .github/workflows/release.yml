@@ -1,0 +1,106 @@
+# Builds the watcher as one file per system, runs and installs each file on that system,
+# and, when started by hand, puts them in a draft release. Publishing the draft stays a manual step.
+name: release
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/release.yml', 'cli/**', 'watcher/**', 'shared/**', 'package*.json', 'web/public/install.*']
+permissions:
+  contents: read
+jobs:
+  file:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: macos-arm64, target: bun-darwin-arm64 }
+          - { os: macos-15-intel, name: macos-x64, target: bun-darwin-x64-baseline }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, target: bun-linux-arm64 }
+          - { os: ubuntu-22.04, name: linux-x64, target: bun-linux-x64-baseline }
+          - { os: windows-2025, name: windows-x64, target: bun-windows-x64-baseline }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: npm ci
+      - run: bun build --compile --minify --no-compile-autoload-dotenv --no-compile-autoload-bunfig --target=${{ matrix.target }} cli/main.ts --outfile out/zatgate
+      - name: Pack
+        run: |
+          mkdir files
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a files/zatgate-${{ matrix.name }}.zip ./out/zatgate.exe
+            (cd files && sha256sum *.zip | sed 's/ \*/  /' > SHA256SUMS)
+          else
+            tar -czf files/zatgate-${{ matrix.name }}.tar.gz -C out zatgate
+            (cd files && shasum -a 256 *.tar.gz > SHA256SUMS)
+          fi
+          cat files/SHA256SUMS
+      - name: Install it with the script the site offers (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          export ZATGATE_BASE="file://$PWD/files" ZATGATE_DIR="$RUNNER_TEMP/bin"
+          sh web/public/install.sh
+          sed 's/^./x/' files/SHA256SUMS > wrong && mkdir bad && cp files/*.tar.gz bad/ && mv wrong bad/SHA256SUMS
+          if ZATGATE_BASE="file://$PWD/bad" ZATGATE_DIR="$RUNNER_TEMP/bad" sh web/public/install.sh; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/bad/zatgate"
+      - name: Install it with the script the site offers (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $server = Start-Process python -ArgumentList '-m http.server 8123 --directory files' -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          $env:ZATGATE_BASE = 'http://127.0.0.1:8123'
+          $env:ZATGATE_DIR = "$env:RUNNER_TEMP\bin"
+          Get-Content -Raw web/public/install.ps1 | Invoke-Expression
+          Stop-Process $server.Id
+      - name: Run the installed file with no Node or Bun in reach
+        run: |
+          dir="$(mktemp -d)" && cd "$dir"
+          bin="$RUNNER_TEMP/bin/zatgate"
+          if [ "$RUNNER_OS" != Windows ]; then export PATH=/usr/bin:/bin; fi
+          "$bin"
+          "$bin" init
+          test -s .env
+          if "$bin" init; then exit 1; fi
+          if "$bin" watch > said 2>&1; then exit 1; fi
+          grep 'ZEC_UFVK is empty' said
+          "$bin" check || "$bin" check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            files/*.tar.gz
+            files/*.zip
+  draft:
+    needs: file
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run pack:release
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: |
+          cp release/*.tgz files/
+          cd files && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          gh release create "$version" files/* --draft --target "$GITHUB_SHA" --title "Zatgate ${version#v}" --notes-file .github/release-notes.md
