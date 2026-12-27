@@ -4,7 +4,7 @@ import { paymentUri, type PaymentRequest } from '../../shared/uri.ts';
 import { el } from './dom.ts';
 import { fieldError, fold, say } from './motion.ts';
 import { reportPayment } from './till.ts';
-import { NoWallet, payWithNoir } from './zcash.ts';
+import { NoWallet, payWithNoir, WalletProblem } from './zcash.ts';
 
 const ASK_AGAIN_MS = 20_000;
 
@@ -21,7 +21,13 @@ const noir = el<HTMLButtonElement>('noir');
 const txid = el<HTMLInputElement>('txid');
 const noirLine = el('noir-status');
 const txidLine = el('txid-status');
-const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** The wallet may have sent the money before it failed, so an unknown failure must not invite a second payment. */
+function walletMessage(error: unknown): string {
+  if (error instanceof WalletProblem) return error.message;
+  console.error('Noir Wallet', error);
+  return 'Noir Wallet stopped before it gave a transaction id. If its activity shows the payment, paste the id from there. If not, nothing was sent and you can try again.';
+}
 
 interface Hooks {
   /** The buyer has named a transaction. It is worth remembering across a reload. */
@@ -66,9 +72,10 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
         return;
       }
       say(line, ANSWERS[answer.state]);
-    } catch {
+    } catch (error) {
+      console.error('Payment report', error);
       if (request?.memo !== report.memo) return;
-      say(line, 'The watcher did not answer. This page asks again by itself.');
+      say(line, 'The watcher did not answer. Your order is kept, and this page asks again by itself. Do not pay twice.');
     }
     if (KEEPS_ASKING.includes(state)) timer = window.setTimeout(() => void follow(report, line), ASK_AGAIN_MS);
   }
@@ -93,7 +100,7 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
       report(id, noirLine);
     } catch (error) {
       if (request !== order) return;
-      say(noirLine, message(error));
+      say(noirLine, walletMessage(error));
       fold(el('get-noir'), error instanceof NoWallet);
       noir.disabled = false;
     }
