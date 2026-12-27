@@ -51,6 +51,7 @@ const received = [
 // The first scan breaks off the way the library does it: the stream just ends, and only stats() fails.
 const fakeZcash = `let scans = 0;
 export const getChainTip = async () => 1;
+export const orchardAddressFromUfvk = () => 'utest1simulated';
 export const startSync = async () => { const queue = ++scans === 2 ? ${JSON.stringify(received)} : []; const broken = scans === 1; return { next: async () => queue.shift() ?? null, stats: async () => { if (broken) throw new Error('the server hung up'); return { blocksScanned: 1 }; } }; };`;
 const asModule = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`;
 const hook = asModule(`import { registerHooks } from 'node:module';

@@ -1,8 +1,9 @@
+import { orchardAddressFromUfvk } from '@ledgerhq/zcash-utils';
 import { isAddress, isHex, type Address, type Hex } from 'viem';
 
 function required(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is empty. Add it to the .env file that npx zatgate init writes.`);
+  if (!value) throw new Error(`${name} is empty. Fill it in in the .env file, which the init command writes.`);
   return value;
 }
 
@@ -28,6 +29,12 @@ function positive(name: string, fallback?: number): number {
 function viewingKey(name: string): string {
   const value = required(name);
   if (!value.startsWith('uviewtest1')) throw new Error(`${name} must be a Zcash testnet viewing key. It starts with uviewtest1`);
+  // The library reads a mistyped key as a chain without payments, so the mistake has to surface here.
+  try {
+    orchardAddressFromUfvk(value);
+  } catch {
+    throw new Error(`${name} is not a whole viewing key. A character is missing or wrong, so copy it again from the wallet`);
+  }
   return value;
 }
 

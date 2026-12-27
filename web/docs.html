@@ -23,7 +23,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><svg viewBox="20 36 216 184" aria-hidden="true"><path fill="#1b2021" d="M24 40H232V104A24 24 0 0 0 232 152V156H117L197 76H24Z"/><path fill="#0a5f62" d="M24 100H139L59 180H232V216H24V152A24 24 0 0 0 24 104Z"/></svg>Zatgate</a>
-  <nav aria-label="Main"><a href="/#follow">Follow a payment</a><a href="/#readers">Who can read it</a><a href="/checkout.html">Buy a test pass</a><a href="/docs.html" aria-current="page">Add it to a contract</a></nav>
+  <nav aria-label="Main"><a href="/#follow">How it works</a><a href="/#watcher">Run the watcher</a><a href="/checkout.html">{{till-action}}</a><a href="/docs.html" aria-current="page">Docs</a></nav>
   <a class="btn ghost" href="https://github.com/irham3/zatgate"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z"/></svg><span>Source</span></a>
 </header>
 <main id="main" class="docs">
@@ -64,7 +64,7 @@ cast send CONTRACT_ADDRESS "setPrice(uint32,uint64)" 1 100000 \
   --rpc-url https://data-seed-prebsc-1-s1.bnbchain.org:8545 \
   --account merchant --legacy --gas-price 0.1gwei</code></pre></div>
 <p><code>WATCHER_ADDRESS</code> is what step 3 printed. <code>forge</code> prints <code>CONTRACT_ADDRESS</code> after "Deployed to". Prices are in zatoshi: 100000 is 0.001 ZEC.</p></li>
-<li><h3>Get a viewing key</h3><p>The watcher needs the viewing key of the Zcash wallet that gets paid. It reads payments and cannot spend. Any testnet wallet that exports a unified full viewing key will do. We used <a href="https://github.com/zcash/zcash-devtool">zcash-devtool</a>, which you build with Rust. Run it outside your project, because it writes the wallet's files where you are:</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c9"><span aria-hidden="true">Copy</span><span class="sr">Copy the merchant wallet commands</span></button></div><pre tabindex="0" aria-label="the merchant wallet commands"><code id="c9">zcash-devtool wallet -w merchant init --name merchant --identity merchant.txt --network test
+<li><h3>Get a viewing key</h3><p>The watcher needs the viewing key of the Zcash wallet that gets paid. It reads payments and cannot spend. Any testnet wallet that exports a unified full viewing key will do. We used <a href="https://github.com/zcash/zcash-devtool">zcash-devtool</a>, a command line wallet. Clone its repository, run <code>cargo build --release</code> with Rust installed, and use the program it leaves in <code>target/release</code>. Run it outside your project, because it writes the wallet's files where you are:</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c9"><span aria-hidden="true">Copy</span><span class="sr">Copy the merchant wallet commands</span></button></div><pre tabindex="0" aria-label="the merchant wallet commands"><code id="c9">zcash-devtool wallet -w merchant init --name merchant --identity merchant.txt --network test
 zcash-devtool wallet -w merchant list-accounts
 zcash-devtool wallet -w merchant list-addresses</code></pre></div>
 <p>The second command prints the key after <code>UFVK</code>. It starts with <code>uviewtest1</code>. The third prints the address to be paid, which starts with <code>utest1</code>.</p></li>
@@ -96,7 +96,11 @@ const receipt = orderRef(memo); // the contract gets this hash, never the memo</
 
 <section id="check"><h2>Check our payment</h2><p>This decrypts four shielded testnet payments with a public test key, then reads our own settled order from the contract. It needs no key of yours.</p><div class="snippet"><div class="bar"><span></span><button type="button" data-copy="c7"><span aria-hidden="true">Copy</span><span class="sr">Copy the check commands</span></button></div><pre tabindex="0" aria-label="the check commands"><code id="c7">npm install https://github.com/irham3/zatgate/releases/download/v0.1.0/zatgate-0.1.0.tgz
 npx zatgate check</code></pre></div>
-<p>The transactions and what each one proves are in the <a href="https://github.com/irham3/zatgate/blob/main/docs/submission.md">evidence sheet</a>.</p></section>
+<ul>
+<li><a href="https://testnet.zecblock.com/tx/bf3c36b53a1ca5e6606344e22180d25c2310107f55a04248fface2ed8d51a805">The buyer's payment</a>: 0.001 TAZ, shielded, Zcash testnet block 4,785,148.</li>
+<li><a href="https://testnet.bscscan.com/tx/0xfec694f8c24ae530c2c2b3f75503043b8fb252bc9fc516a564f6997ad26aaed8">The contract mints pass #1</a>: BSC testnet block 150,656,948.</li>
+<li><a href="https://testnet.bscscan.com/address/0x1dDeaC7F42c4De8050F617037bfF33092DE4E59C">The ShieldedPass contract</a> on BSC testnet.</li></ul>
+<p>It ran once, on 26 December 2026, from a command-line Zcash wallet. We held both the buyer's and the merchant's keys. What each transaction proves is in the <a href="https://github.com/irham3/zatgate/blob/main/docs/submission.md">evidence sheet</a>.</p></section>
 
 <section id="how"><h2>How it works</h2>
 <p>The buyer sends shielded ZEC to the merchant. The memo is <code>zg1:item:recipient:random number</code>, encrypted like the rest of the payment.</p>
@@ -113,6 +117,7 @@ npx zatgate check</code></pre></div>
 <section id="limits"><h2>Limits</h2><ul>
 <li>The contract trusts the watcher. A dishonest merchant could be paid and not deliver, or deliver without being paid.</li>
 <li>A payment below the price unlocks nothing and is not refunded automatically.</li>
+<li>It is testnet code, and nobody has audited it. The checkout refuses mainnet Zcash addresses.</li>
 <li>One confirmation is the default. That is low for anything of value.</li>
 <li>The Noir Wallet button was tried with a stand-in, not with the real extension.</li></ul></section>
 
@@ -122,6 +127,6 @@ npx zatgate check</code></pre></div>
 <p>It mints at most 50 passes a day. Before minting, it compares two independent Zcash servers.</p></section>
 </article></main>
 <p id="copy-status" class="sr" role="status"></p>
-<footer><div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
+<footer><div class="foot-row"><a href="/docs.html">Read the docs</a><a href="https://github.com/irham3/zatgate">Source on GitHub</a><a href="https://github.com/irham3/zatgate/blob/main/SECURITY.md">Security</a><p>Built for the BNB Chain Privacy Hackathon. The logos belong to their owners, who do not endorse Zatgate.</p></div></footer>
 </body>
 </html>

@@ -17,7 +17,7 @@ Zatgate has no swap and no bridge. The order travels inside the encrypted Zcash 
 | At least one verifiable end-to-end flow with a meaningful connection to BNB Chain | [watcher](../watcher/main.ts), [ZecPayable](../contracts/src/ZecPayable.sol) | **Met.** On 26 December 2026 one shielded payment became one pass. [Transactions](#the-live-run) |
 | Native ZEC (encouraged) | Shielded payment with the order in the memo | Met. The live run paid 0.001 TAZ, shielded, with the order in the memo |
 | NoirWallet Zcash Wallet Adapter (encouraged) | [web/src/zcash.ts](../web/src/zcash.ts) | Built. Tried with a stand-in for the extension, not with Noir itself. The live run used a command-line wallet |
-| Accessible demo or reproducible run instructions | [Live page](https://zatgate.pages.dev), [Use it](../README.md#use-it), [Quickstart](https://zatgate.pages.dev/docs.html#quickstart) | Met. The first screen replays one payment. The checkout says whether its watcher takes payments |
+| Accessible demo or reproducible run instructions | [Live page](https://zatgate.pages.dev), [Use it](../README.md#use-it), [Quickstart](https://zatgate.pages.dev/docs.html#quickstart) | Met. The first screen shows the live payment and reads its pass from the contract. The checkout says whether its watcher takes payments |
 | GitHub repository with setup and integration instructions | [README](../README.md) | Met |
 | Verifiable evidence of the ZEC flow, such as transaction hashes | [Evidence](#evidence) | **Met.** Both transactions are linked |
 | Problem, ZEC use case and value to BNB Chain | [README](../README.md#the-problem) | Met |
@@ -65,7 +65,7 @@ Still open: Noir sending the order memo.
 | Practical ZEC adoption | A ZEC holder pays from a Zcash wallet and needs no BNB, bridge or EVM wallet | No merchant uses it yet |
 | Value to the BNB Chain ecosystem | Any contract accepts ZEC by inheriting one base contract and filling in one hook | The contract trusts the merchant's watcher |
 | User experience | One payment. The page writes the memo, and shows what the buyer, the merchant and outsiders can each read | Testnet confirmations take minutes |
-| Adoption potential | MIT licence, no fee, no token, one install line | Mainnet needs an audit and a refund path |
+| Adoption potential | MIT licence, no fee, no token, one install line | Mainnet needs a refund path first. The [threat model](../THREAT-MODEL.md) lists what else |
 
 ## The idea
 

@@ -264,7 +264,6 @@ footer :focus-visible {
   height: 18px;
   width: 18px;
 }
-
 .hero {
   position: relative;
   height: calc(100svh - 60px);
@@ -338,7 +337,6 @@ h1 {
   cursor: pointer;
   transition: background-color 0.2s;
 }
-
 .opt:has(:checked) {
   background: #dfe3e0;
   font-weight: 600;
@@ -513,7 +511,6 @@ h1 {
   color: var(--ink);
   font-weight: 600;
 }
-
 .follow {
   background: var(--dark);
   color: #fff;
@@ -617,7 +614,6 @@ h1 {
   color: var(--teal);
   font-weight: 700;
 }
-
 .readers {
   padding: clamp(70px, 11vh, 120px) max(24px, calc(50vw - 580px));
 }
@@ -713,9 +709,6 @@ h1 {
 .half dd > span {
   transition: visibility 0s 0.35s;
 }
-.half .hid dd > span {
-  visibility: hidden;
-}
 .shut {
   position: absolute;
   inset: 0;
@@ -740,35 +733,11 @@ h1 {
   color: #3f4749;
   max-width: 48em;
 }
-
 .short {
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--pale);
   min-height: 660px;
-}
-.short-l {
-  padding: clamp(60px, 9vh, 96px) 48px clamp(50px, 8vh, 80px) max(24px, calc(50vw - 580px));
-}
-.short-l > p {
-  margin: 16px 0 26px;
-  font-size: 18px;
-  color: #363e40;
-  max-width: 27em;
-}
-.dial {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-}
-.dial output {
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: var(--teal);
-}
-.dial input {
-  grid-column: 1/-1;
 }
 input[type="range"] {
   appearance: none;
@@ -852,23 +821,6 @@ input[type="range"]::-moz-range-thumb {
 #log span {
   overflow-wrap: anywhere;
 }
-.tank {
-  position: relative;
-  background: #b4b8b6 var(--slab);
-  background-size: 520px;
-  overflow: hidden;
-  min-height: 420px;
-}
-.tank svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.tank text {
-  font-family: "Radio Canada Big Variable", sans-serif;
-}
-
 .build {
   background: var(--dark);
   color: #fff;
@@ -1013,21 +965,9 @@ input[type="range"]::-moz-range-thumb {
   color: #fff;
   margin-top: auto;
 }
-
 .proof {
   padding: clamp(70px, 11vh, 116px) max(24px, calc(50vw - 580px)) 56px;
   background: var(--pale);
-}
-.proof-h {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 40px;
-  align-items: end;
-  margin-bottom: 34px;
-}
-.proof-h p {
-  font-size: 18px;
-  color: #363e40;
 }
 table {
   width: 100%;
@@ -1093,16 +1033,6 @@ td button {
 }
 td button:hover {
   color: var(--ink);
-}
-.sub td:first-child {
-  font-weight: 400;
-}
-.trust {
-  background: var(--pale);
-  padding: 30px max(24px, calc(50vw - 580px)) clamp(76px, 12vh, 124px);
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 56px;
 }
 details {
   border-radius: 7px;
@@ -1181,7 +1111,6 @@ footer {
   color: #c2cccc;
   font-size: 14px;
 }
-
 .hint {
   margin-top: 6px;
   font-size: 13px;
@@ -1209,16 +1138,6 @@ footer {
 }
 #items {
   font-size: 14px;
-}
-.notice {
-  padding: 10px 0 13px;
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--soft);
-}
-.notice .btn {
-  margin-top: 8px;
-  width: 100%;
 }
 .slip h2 {
   font-size: 14px;
@@ -1285,7 +1204,6 @@ footer {
   font-size: 18px;
   color: #2f3738;
 }
-
 .btn.pay:disabled,
 .btn.pay:disabled:hover {
   color: #656c6d;
@@ -1607,13 +1525,6 @@ footer {
   .short {
     grid-template-columns: 1fr;
   }
-  .short-l {
-    padding: 60px 18px 28px;
-  }
-  .tank {
-    height: 380px;
-    min-height: 0;
-  }
   .build {
     grid-template-columns: minmax(0, 1fr);
     padding: 64px 18px;
@@ -1629,10 +1540,6 @@ footer {
   }
   .proof {
     padding: 64px 18px 36px;
-  }
-  .proof-h {
-    grid-template-columns: 1fr;
-    gap: 14px;
   }
   thead {
     display: none;
@@ -1658,11 +1565,6 @@ footer {
     align-items: center;
     font-size: 14px;
   }
-  .trust {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 24px 18px 70px;
-  }
   details p {
     padding-right: 18px;
   }
@@ -1683,4 +1585,3 @@ footer {
     transition-duration: 0.01ms !important;
   }
 }
-

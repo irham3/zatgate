@@ -8,13 +8,13 @@
 
 Zatgate lets a BNB Chain contract take payment in shielded ZEC: the buyer needs only a Zcash wallet, and the contract acts when the merchant's view-only key sees the payment.
 
-![The landing page. A checkout form on the left, a canal lock in the middle with a boat that carries a pass, and the contract on the right with the minted pass](docs/hero.png)
+![The landing page. The install command on the left, a canal lock in the middle with a boat that carries a pass, and the contract on the right with the minted pass](docs/hero.png)
 
-There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC. Zatgate runs on testnet only and has not been audited.
+There is no swap and no bridge. The order travels inside the encrypted Zcash memo, and the merchant is paid in ZEC. Zatgate runs on public testnets, where it has settled a real shielded payment. [Security](SECURITY.md) says what it protects and who it trusts.
 
 ## Use it
 
-**See it work:** open https://zatgate.pages.dev. It replays our real testnet payment and reads the pass from the contract. You need no wallet and no account. There is also a [2:14 film](https://youtu.be/ORCAaNdjEH0).
+**See it work:** open https://zatgate.pages.dev. It follows our real testnet payment and reads the pass from the contract. You need no wallet and no account. There is also a [2:14 film](https://youtu.be/ORCAaNdjEH0).
 
 **Buy a test pass:** open the [checkout](https://zatgate.pages.dev/checkout.html), and pay free test ZEC from a Zcash testnet wallet. The page tells you when its watcher is not taking payments; you can still preview an order then.
 
@@ -124,7 +124,7 @@ The [threat model](THREAT-MODEL.md) goes through each case.
 | Watcher | Real. It read our order on Zcash testnet and settled it on BSC testnet, once. The repeat, the short payment and the stray memo were tried only on a local chain. |
 | Hosted checkout | Tested on one computer: from the checkout page, it read our real Zcash payment and minted on a local copy of the live contract, with the same bytecode, watcher key and prices. It has not settled a payment on BSC testnet yet. |
 | Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Accepting, rejecting, a missing wallet and a mainnet wallet were tried with a stand-in. Not yet tried against the extension. |
-| Landing page | Replays the run above. The panel on short payments is a simulation in your browser. |
+| Landing page | Shows the run above, and reads its pass from the contract each minute. The output under "Run the watcher" is from a local chain. |
 
 ## Contributing
 

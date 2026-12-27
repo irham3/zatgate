@@ -4,7 +4,7 @@ import { paymentUri, type PaymentRequest } from '../../shared/uri.ts';
 import { el } from './dom.ts';
 import { fieldError, fold, say } from './motion.ts';
 import { reportPayment } from './till.ts';
-import { NoWallet, payWithNoir } from './zcash.ts';
+import { NoWallet, payWithNoir, WalletProblem } from './zcash.ts';
 
 const ASK_AGAIN_MS = 20_000;
 
@@ -21,20 +21,32 @@ const noir = el<HTMLButtonElement>('noir');
 const txid = el<HTMLInputElement>('txid');
 const noirLine = el('noir-status');
 const txidLine = el('txid-status');
-const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** The wallet may have sent the money before it failed, so an unknown failure must not invite a second payment. */
+function walletMessage(error: unknown): string {
+  if (error instanceof WalletProblem) return error.message;
+  console.error('Noir Wallet', error);
+  return 'Noir Wallet stopped before it gave a transaction id. If its activity shows the payment, paste the id from there. If not, nothing was sent and you can try again.';
+}
 
 interface Hooks {
   /** The buyer has named a transaction. It is worth remembering across a reload. */
   onReported: (txid: string) => void;
   /** The watcher says the pass is minted. */
   onSettled: (bscTx: Hex | undefined) => void;
+  /** The wallet has the order and may be sending the money. */
+  onPaying: (busy: boolean) => void;
   /** Brings this part of the page into view. */
   reveal: () => void;
 }
 
 /** The part of the page where one written order gets paid. */
-export function openDesk({ onReported, onSettled, reveal }: Hooks) {
+export function openDesk({ onReported, onSettled, onPaying, reveal }: Hooks) {
+  const receipt = el<HTMLAnchorElement>('receipt');
+  const contractPage = receipt.href;
   let request: PaymentRequest | null = null;
+  /** The transaction the buyer named last. Answers about an earlier one are dropped. */
+  let asked = '';
   let timer: number | undefined;
 
   /** Swaps the ways to pay for the result, so nobody pays the same order twice. */
@@ -46,19 +58,20 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
     say(el('pay-done'), text);
     fold(el('ways'), !paid);
     fold(el('other'), !paid);
-    el('receipt').hidden = !paid;
+    receipt.hidden = !paid;
     if (!wasHere) return;
-    el('receipt').focus({ preventScroll: true });
+    receipt.focus({ preventScroll: true });
     reveal();
   }
 
   /** `line` is next to the button that asked, so the answer appears there. */
   async function follow(report: PaymentReport, line: HTMLElement): Promise<void> {
+    const stale = (): boolean => request?.memo !== report.memo || asked !== report.txid;
     window.clearTimeout(timer);
     let state: PaymentState['state'] = 'waiting';
     try {
       const answer = await reportPayment(report);
-      if (request?.memo !== report.memo) return;
+      if (stale()) return;
       state = answer.state;
       if (answer.state === 'settled') {
         setPaid(true, 'The watcher has settled this payment.');
@@ -66,15 +79,17 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
         return;
       }
       say(line, ANSWERS[answer.state]);
-    } catch {
-      if (request?.memo !== report.memo) return;
-      say(line, 'The watcher did not answer. This page asks again by itself.');
+    } catch (error) {
+      console.error('Payment report', error);
+      if (stale()) return;
+      say(line, 'The watcher did not answer. Your order is kept, and this page asks again by itself. Do not pay twice.');
     }
     if (KEEPS_ASKING.includes(state)) timer = window.setTimeout(() => void follow(report, line), ASK_AGAIN_MS);
   }
 
   function report(id: string, line: HTMLElement): void {
     if (!request) return;
+    asked = id;
     onReported(id);
     say(line, ANSWERS.waiting);
     void follow({ txid: id, memo: request.memo }, line);
@@ -84,6 +99,7 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
     const order = request;
     if (!order) return;
     noir.disabled = true;
+    onPaying(true);
     fold(el('get-noir'), false);
     say(noirLine, 'Approve the payment in Noir Wallet. Building the private proof can take a minute.');
     try {
@@ -93,9 +109,11 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
       report(id, noirLine);
     } catch (error) {
       if (request !== order) return;
-      say(noirLine, message(error));
+      say(noirLine, walletMessage(error));
       fold(el('get-noir'), error instanceof NoWallet);
       noir.disabled = false;
+    } finally {
+      onPaying(false);
     }
   }
 
@@ -115,6 +133,7 @@ export function openDesk({ onReported, onSettled, reveal }: Hooks) {
   return {
     show(next: PaymentRequest, knownTxid?: string): void {
       request = next;
+      receipt.href = contractPage;
       el('pay-amount').textContent = `${next.amount} TAZ`;
       el('m-address').textContent = next.to;
       el('m-amount').textContent = next.amount;
