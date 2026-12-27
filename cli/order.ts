@@ -1,17 +1,17 @@
 import { randomBytes } from 'node:crypto';
 import { readRecipient } from '../shared/address.ts';
-import { buildMemo } from '../shared/memo.ts';
+import { buildMemo, parseMemo } from '../shared/memo.ts';
 import { COMMAND } from './name.ts';
-
-const MAX_ITEM = 0xffff_ffff;
 
 /** Prints the memo of a new order. Only the memo goes to stdout, so a script can read it. */
 export function order(item = '', address = ''): Promise<void> {
-  const itemId = Number(item);
-  if (!/^\d+$/.test(item) || itemId > MAX_ITEM) throw new Error(`Usage: ${COMMAND} order <item number> <BNB Chain address that receives it>`);
+  if (!/^\d+$/.test(item)) throw new Error(`Usage: ${COMMAND} order <item number> <BNB Chain address that receives it>`);
   const recipient = readRecipient(address);
   if ('problem' in recipient) throw new Error(recipient.problem);
-  console.log(buildMemo({ itemId, recipient: recipient.owner, nonce: randomBytes(8).toString('hex') }));
+  const memo = buildMemo({ itemId: Number(item), recipient: recipient.owner, nonce: randomBytes(8).toString('hex') });
+  // The watcher ignores a memo it cannot read, and the payment with it.
+  if (!parseMemo(memo)) throw new Error('The item number must be between 1 and 999999999.');
+  console.log(memo);
   console.error("Pay the item's price to the merchant's Zcash address, shielded, with this line as the memo.");
   return Promise.resolve();
 }
