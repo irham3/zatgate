@@ -43,7 +43,7 @@ An outsider can check the contract's side with `npx zatgate check`: the command 
 | One payment crossed from Zcash testnet to BSC testnet | `npx zatgate check` | Payment, watcher, contract and pass | Nothing. Buyer and merchant were our own test wallets |
 | The watcher's library decrypts shielded testnet payments | `npx zatgate check` | Four payments on Zcash testnet, for example [700a3016…50cd](https://testnet.zecblock.com/tx/700a301643c2ff605dd0be03aa54a5b6c0c1175cdbd66a396e003f71944b50cd) in block 4,748,101 | Nothing. The payments are strangers' payments to a public test phrase and carry no order. They were mined after testnet moved to NU8 at [block 4,726,000](https://github.com/zcash/librustzcash/blob/main/components/zcash_protocol/CHANGELOG.md) |
 | A payment becomes a pass once, at the right price, for the right key | `npm run prove:local` | Deploy script, watcher, contract | The chain is local and the Zcash notes are written by the script |
-| The hosted till settles a real Zcash payment once | `npm run prove:hosted` | The Worker, its Zcash reader, our testnet payment, the contract | The BNB chain is local. On 27 December 2026 we repeated it from the checkout page against a local copy of the live contract. It has not settled on BSC testnet yet |
+| The hosted till settles a real Zcash payment once | `npm run prove:hosted` | The Worker, its Zcash reader, our testnet payment, the contract | The BNB chain is local. On 27 December 2026 we repeated it from the checkout page against a local copy of the live contract. The hosted till is online since then and recognises that payment as settled. No order has settled through it yet |
 | Memo parsing, viewer rules and contract rules | `npm test` | The shipped code | |
 
 The four payments:

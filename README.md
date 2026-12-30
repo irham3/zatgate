@@ -130,7 +130,7 @@ The [threat model](THREAT-MODEL.md) goes through each case.
 |---|---|
 | Contracts | Real. [Deployed on BSC testnet](https://testnet.bscscan.com/address/0x1dDeaC7F42c4De8050F617037bfF33092DE4E59C), with 4 Foundry tests. |
 | Watcher | Real. It read our order on Zcash testnet and settled it on BSC testnet, once. The repeat, the short payment and the stray memo were tried only on a local chain. |
-| Hosted checkout | Tested on one computer: from the checkout page, it read our real Zcash payment and minted on a local copy of the live contract, with the same bytecode, watcher key and prices. It has not settled a payment on BSC testnet yet. |
+| Hosted checkout | Online and open for test payments. On 30 December 2026 it recognised our settled payment and refused a stranger's. No order has settled through it yet. The same code minted a pass on a local copy of the live contract. |
 | Noir Wallet payment | Wired through `@rhea-finance/zcash-wallet-adapter`. Accepting, rejecting, a missing wallet and a mainnet wallet were tried with a stand-in. Not yet tried against the extension. |
 | Landing page | Shows the run above, and reads its pass from the contract each minute. The output under "Run the watcher" is from a local chain. |
 
